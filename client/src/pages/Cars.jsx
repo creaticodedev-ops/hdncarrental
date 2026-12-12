@@ -13,6 +13,7 @@ import { getCarLocations } from '../utils/carLocations'
 import SeoHead from '../seo/SeoHead'
 import { booking } from '../components/ui/bookingUi'
 import { trackSearch } from '../analytics/ga4'
+import { trackSearch as metaSearch } from '../analytics/metaPixel'
 
 const Cars = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -70,6 +71,14 @@ const Cars = () => {
           result_count: (data.availableCars || []).length,
           source: 'availability',
           category: categoryParam || undefined,
+        })
+        metaSearch({
+          location: pickupLocation,
+          category: categoryParam || undefined,
+          hasDates: true,
+          resultCount: (data.availableCars || []).length,
+          pickupDate: urlPickupDate,
+          returnDate: urlReturnDate,
         })
         if (data.availableCars.length === 0) {
           toast.error(t('cars.noCars'))

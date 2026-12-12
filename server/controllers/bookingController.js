@@ -44,6 +44,7 @@ import {
   locationAvailabilityFilter,
 } from "../utils/carLocations.js";
 import { normalizeToE164 } from "../utils/phoneValidation.js";
+import { parseMarketingPayload, sendMetaLeadEvent } from "../services/metaConversionsApi.js";
 import { groupCarsForCatalog, resolveAvailableCarUnit, withCatalogDisplayOrders } from "../utils/carCatalog.js";
 import { channelQuery } from "../utils/bookingChannel.js";
 import { applyCompletionDetailsToBooking } from "../utils/applyCompletionDetails.js";
@@ -402,6 +403,8 @@ export const createBooking = async (req, res) => {
     } = req.body;
 
     const isWhatsApp = requestChannel === 'whatsapp' || req.body.viaWhatsApp === true;
+    // Present only when the visitor accepted marketing cookies (Meta Conversions API).
+    const marketing = parseMarketingPayload(req.body?.marketing);
 
     const hasLocationIds =
       mongoose.isValidObjectId(pickupLocationId) && mongoose.isValidObjectId(returnLocationId);
@@ -607,6 +610,7 @@ export const createBooking = async (req, res) => {
         createdBy: null,
         franchiseAmount: resolveFranchiseAmount(carForBooking, quote.settings),
         kmDepart: carForBooking.mileage != null ? String(carForBooking.mileage) : '',
+        ...(marketing ? { marketing } : {}),
       });
     } catch (createError) {
       await releasePromotionUsage(reserved.reserved, { customerEmail });
@@ -698,6 +702,11 @@ export const createBooking = async (req, res) => {
       ...(whatsappUrl ? { whatsappUrl } : {}),
       ...(whatsappDial ? { whatsappDial } : {}),
     });
+
+    // Meta Conversions API Lead (consent-gated, fire-and-forget; never affects the response).
+    if (marketing) {
+      void sendMetaLeadEvent({ req, booking, car: carForBooking, marketing });
+    }
   } catch (error) {
     console.error(error.message);
     if (error.code === 11000) {

@@ -23,6 +23,7 @@ import { carDisplayName } from '../utils/carDisplay'
 import { getErrorMessage } from '../utils/apiError'
 import { buildWaMeUrl } from '../utils/whatsapp'
 import { trackSearch } from '../analytics/ga4'
+import { trackSearch as metaSearch } from '../analytics/metaPixel'
 import { haptic } from '../utils/haptics'
 import './journey/journey.css'
 
@@ -253,6 +254,13 @@ const JourneyComposer = () => {
       setSelectedId('')
       haptic('success')
       trackSearch({ location: startCity, has_dates: true, result_count: merged.length, source: 'journey_composer' })
+      metaSearch({
+        location: startCity,
+        hasDates: true,
+        resultCount: merged.length,
+        pickupDate: startISO,
+        returnDate: endISO,
+      })
     } catch (error) {
       setLive({ key, status: 'error', message: getErrorMessage(error) })
     }

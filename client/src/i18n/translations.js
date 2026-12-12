@@ -448,6 +448,14 @@ export const en = {
     pricePending: 'To confirm',
     noOnlinePayment: 'No payment has been taken online.',
   },
+  cookieConsent: {
+    title: 'Cookies & privacy',
+    body: 'We use marketing cookies (Meta Pixel) to measure our ads and show you relevant HDN Car offers. They are optional and only activated if you accept.',
+    privacy: 'Read our privacy policy',
+    accept: 'Accept',
+    decline: 'Decline',
+    ariaLabel: 'Cookie preferences',
+  },
   footer: {
     description: 'Premium car rental service with a wide selection of luxury and everyday vehicles for all your driving needs.',
     quickLinks: 'Quick Links',
@@ -1087,6 +1095,14 @@ export const fr = {
     pricePending: 'À confirmer',
     noOnlinePayment: 'Aucun paiement n’a été encaissé en ligne.',
   },
+  cookieConsent: {
+    title: 'Cookies et confidentialité',
+    body: 'Nous utilisons des cookies marketing (Meta Pixel) pour mesurer nos publicités et vous proposer des offres HDN Car pertinentes. Ils sont facultatifs et activés uniquement si vous acceptez.',
+    privacy: 'Lire la politique de confidentialité',
+    accept: 'Accepter',
+    decline: 'Refuser',
+    ariaLabel: 'Préférences de cookies',
+  },
   footer: {
     description: 'Service de location de voitures premium avec un large choix de véhicules de luxe et du quotidien.',
     quickLinks: 'Liens rapides',
@@ -1725,6 +1741,14 @@ export const es = {
     extras: 'Extras',
     pricePending: 'Por confirmar',
     noOnlinePayment: 'No se ha cobrado ningún pago en línea.',
+  },
+  cookieConsent: {
+    title: 'Cookies y privacidad',
+    body: 'Utilizamos cookies de marketing (Meta Pixel) para medir nuestros anuncios y mostrarte ofertas relevantes de HDN Car. Son opcionales y solo se activan si las aceptas.',
+    privacy: 'Leer la política de privacidad',
+    accept: 'Aceptar',
+    decline: 'Rechazar',
+    ariaLabel: 'Preferencias de cookies',
   },
   footer: {
     description: 'Servicio premium de alquiler de coches con una amplia selección de vehículos de lujo y cotidianos.',

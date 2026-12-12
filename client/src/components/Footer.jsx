@@ -9,6 +9,7 @@ import { SEO_CATEGORIES } from '../seo/data/categories'
 import { useAppContext } from '../context/AppContext'
 import { airportsFromLocations } from '../seo/data/airports'
 import { NAP } from '../seo/constants'
+import { openConsentPreferences } from '../analytics/consent'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 20 },
@@ -170,9 +171,13 @@ const Footer = () => {
             </li>
             <span className="text-borderColor" aria-hidden>|</span>
             <li>
-              <Link className="hover:text-gray-800 transition" to="/confidentialite">
+              <button
+                type="button"
+                className="hover:text-gray-800 transition cursor-pointer"
+                onClick={openConsentPreferences}
+              >
                 {t('footer.cookies')}
-              </Link>
+              </button>
             </li>
           </ul>
           <Link

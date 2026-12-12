@@ -30,6 +30,12 @@ import {
   trackReservationStarted,
   trackWhatsAppClick,
 } from '../analytics/ga4'
+import {
+  getMetaBrowserIds,
+  trackInitiateCheckout as metaInitiateCheckout,
+  trackLead as metaLead,
+  trackViewContent as metaViewContent,
+} from '../analytics/metaPixel'
 import SeoHead from '../seo/SeoHead'
 import { uniqueCarSlug } from '../seo/slugify'
 import { vehicleProductJsonLd } from '../seo/jsonLd'
@@ -268,7 +274,10 @@ const CarDetails = () => {
   }, [pickupDate, returnDate, minRentalDays, maxRentalDays, setReturnDate])
 
   useEffect(() => {
-    if (car?._id) trackCarView(car)
+    if (car?._id) {
+      trackCarView(car)
+      metaViewContent(car)
+    }
   }, [car?._id])
 
   const pickupLoc = useMemo(
@@ -575,6 +584,14 @@ const CarDetails = () => {
     if (channel === 'whatsapp') {
       trackWhatsAppClick({ source: 'car_details_reserve' })
     }
+    // Meta: the reservation form passed client validation → checkout started (once per car + dates).
+    metaInitiateCheckout({
+      car,
+      value: priceBreakdown?.ready ? priceBreakdown.total : undefined,
+      pickupDate: pickup,
+      returnDate: ret,
+      channel,
+    })
 
     // Mobile browsers block popups opened after await — prepare the tab in this gesture.
     const waTab = channel === 'whatsapp' ? createExternalTabOpener() : null
@@ -619,9 +636,22 @@ const CarDetails = () => {
       /* proceed — server remains final authority */
     }
 
+    // Marketing identifiers are only attached when the visitor accepted marketing cookies.
+    const metaIds = getMetaBrowserIds()
+
     setSubmitting(true)
     try {
       const { data } = await axios.post('/api/bookings/create', {
+        ...(metaIds
+          ? {
+              marketing: {
+                metaConsent: true,
+                fbp: metaIds.fbp,
+                fbc: metaIds.fbc,
+                sourceUrl: `${window.location.origin}${window.location.pathname}`,
+              },
+            }
+          : {}),
         car: id,
         pickupDate: pickup,
         returnDate: ret,
@@ -667,6 +697,13 @@ const CarDetails = () => {
           days: confirmation.priceBreakdown?.days,
           value: Number(confirmation.price),
           currency: String(currency).trim(),
+        })
+        // Meta Lead: only after the server accepted the reservation (never on validation errors).
+        metaLead({
+          car,
+          value: Number(confirmation.price),
+          reservationId: confirmation.reservationId,
+          channel: confirmation.channel || channel,
         })
 
         if (channel === 'whatsapp') {

@@ -36,3 +36,8 @@ services:
         sync: false
       - key: API_PUBLIC_URL
         sync: false
+      # Meta Conversions API (optional — leave unset to disable server-side events).
+      - key: META_PIXEL_ID
+        value: "1213593131339160"
+      - key: META_CAPI_ACCESS_TOKEN
+        sync: false

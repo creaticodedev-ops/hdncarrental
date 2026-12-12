@@ -255,6 +255,17 @@ const bookingSchema = new mongoose.Schema({
   },
   /** Staff user who created a walk-in reservation */
   createdBy: { type: ObjectId, ref: "User", default: null },
+  /**
+   * Marketing attribution — stored ONLY when the visitor accepted marketing cookies.
+   * Pseudonymous Meta browser ids for the Conversions API; never customer PII.
+   */
+  marketing: {
+    metaConsent: { type: Boolean, default: false },
+    metaFbp: { type: String, default: "", maxlength: 120 },
+    metaFbc: { type: String, default: "", maxlength: 600 },
+    metaSourceUrl: { type: String, default: "", maxlength: 300 },
+    metaPurchaseSentAt: { type: Date, default: null },
+  },
   /** Secure post-confirmation completion workflow */
   completion: {
     /** SHA-256 hash of the raw token (required for /complete-booking/:token lookup) */

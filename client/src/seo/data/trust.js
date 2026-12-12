@@ -147,7 +147,7 @@ export const TRUST_PAGES = [
     path: '/confidentialite',
     title: `Confidentialité — ${SITE_NAME}`,
     description:
-      'Politique de confidentialité HDN Car : données de réservation, cookies, Google Analytics. Contact : haddanecar@gmail.com.',
+      'Politique de confidentialité HDN Car : données de réservation, cookies, Google Analytics, Meta Pixel. Contact : haddanecar@gmail.com.',
     h1: 'Politique de confidentialité',
     intro:
       'Nous collectons uniquement ce qui est nécessaire pour traiter une location et améliorer le site. Pas de revente de fichiers clients.',
@@ -162,7 +162,11 @@ export const TRUST_PAGES = [
       },
       {
         heading: 'Cookies techniques',
-        body: 'La langue d’interface et la session d’administration (espace staff) utilisent des cookies ou le stockage local. Ils ne servent pas à de la publicité tierce sur ce site.',
+        body: 'La langue d’interface et la session d’administration (espace staff) utilisent des cookies ou le stockage local. Ils ne servent pas à de la publicité.',
+      },
+      {
+        heading: 'Cookies marketing (Meta Pixel)',
+        body: 'Avec votre accord uniquement, le site utilise le Meta Pixel (Facebook / Instagram) pour mesurer l’efficacité de nos publicités et vous montrer des offres HDN Car pertinentes. Sont transmis : pages et véhicules consultés, recherches, démarrage et envoi d’une demande de réservation (véhicule, montant, devise MAD) et clics de contact. Votre nom, e-mail, téléphone, pièces d’identité et signature ne sont jamais transmis. Aucun chargement de Meta n’a lieu avant votre choix ; vous pouvez le modifier à tout moment via le lien « Cookies » en bas de page.',
       },
       {
         heading: 'Vos droits',

@@ -8,6 +8,8 @@ import { Toaster } from 'react-hot-toast'
 import { useAppContext } from './context/AppContext'
 import Loader from './components/Loader'
 import GaRouteTracker from './analytics/GaRouteTracker'
+import MetaPixelTracker from './analytics/MetaPixelTracker'
+import CookieConsent from './components/CookieConsent'
 import {
   AirportAliasRedirect,
   LocationAliasRedirect,
@@ -96,6 +98,7 @@ const App = () => {
   return (
     <ErrorBoundary>
       <GaRouteTracker />
+      <MetaPixelTracker />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
@@ -121,6 +124,7 @@ const App = () => {
       )}
 
       {!hidePublicChrome && <Navbar />}
+      {!hidePublicChrome && <CookieConsent />}
 
       <div
         id="main-content"

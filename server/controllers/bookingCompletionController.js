@@ -23,6 +23,7 @@ import {
   getPaymentMode,
   retrieveStripeSession,
 } from "../services/paymentService.js";
+import { sendMetaPurchaseEvent } from "../services/metaConversionsApi.js";
 import { cleanupUploadedFile } from "../middleware/multer.js";
 import {
   appendSignedQuery,
@@ -448,6 +449,15 @@ export const confirmStripePayment = async (req, res) => {
       paymentType,
       amount,
       stripeSessionId: sessionId,
+    });
+
+    // Meta Conversions API Purchase — Stripe verified `paid` + matching amount above.
+    // Consent-gated, sent once per booking, fire-and-forget.
+    void sendMetaPurchaseEvent({
+      req,
+      booking,
+      amount: paidAmount,
+      currency: String(session.currency || "mad").toUpperCase(),
     });
 
     res.json({
