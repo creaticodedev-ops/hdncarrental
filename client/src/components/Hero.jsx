@@ -108,27 +108,29 @@ const Hero = () => {
         <HeroCarStage />
 
         <form onSubmit={handleSearch} className="hx-book" aria-label={t('hero.bookingLabel')}>
-          <p className="hx-book-label">{t('hero.bookingLabel')}</p>
           <div className="hx-book-shell">
-            <div className="hx-field hx-field-city">
-              <CitySelect
-                value={pickupLocation}
-                onChange={setPickupLocation}
-                options={cities}
-                label={t('hero.pickupLocation')}
-                placeholder={t('hero.selectLocation')}
-              />
-            </div>
-            <div className="hx-field hx-field-dates">
-              <DateRangePicker
-                layout="row"
-                startDate={startISO}
-                endDate={endISO}
-                onChange={({ startDate, endDate }) => {
-                  setPickupDate(startDate)
-                  setReturnDate(endDate)
-                }}
-              />
+            <p className="hx-book-label">{t('hero.bookingLabel')}</p>
+            <div className="hx-book-fields">
+              <div className="hx-field hx-field-city">
+                <CitySelect
+                  value={pickupLocation}
+                  onChange={setPickupLocation}
+                  options={cities}
+                  label={t('hero.pickupLocation')}
+                  placeholder={t('hero.selectLocation')}
+                />
+              </div>
+              <div className="hx-field hx-field-dates">
+                <DateRangePicker
+                  variant="split"
+                  startDate={startISO}
+                  endDate={endISO}
+                  onChange={({ startDate, endDate }) => {
+                    setPickupDate(startDate)
+                    setReturnDate(endDate)
+                  }}
+                />
+              </div>
             </div>
             <button type="submit" className="hx-cta booking-tap">
               <span>{t('hero.search')}</span>
@@ -137,8 +139,15 @@ const Hero = () => {
                 <path d="M13 6l6 6-6 6" />
               </svg>
             </button>
+            <p className="hx-trust">
+              <span className="hx-trust-mark" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+              </span>
+              <span>{t('hero.trustLine')}</span>
+            </p>
           </div>
-          <p className="hx-trust">{t('hero.trustLine')}</p>
         </form>
       </div>
 
