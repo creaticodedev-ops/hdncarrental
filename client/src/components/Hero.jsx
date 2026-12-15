@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppContext } from '../context/AppContext'
 import { useI18n } from '../i18n/I18nContext'
 import DateRangePicker from './DateRangePicker'
@@ -9,7 +9,11 @@ import { findDefaultCityName } from '../utils/defaultLocation'
 import toast from 'react-hot-toast'
 import { trackSearch } from '../analytics/ga4'
 import { haptic } from '../utils/haptics'
+import useSeasonalTheme from '../seasonal/useSeasonalTheme'
+import { SEASONAL_THEMES } from '../seasonal/themes'
 import './hero/heroStage.css'
+
+const SeasonalOverlay = lazy(() => import('../seasonal/SeasonalOverlay.jsx'))
 
 /** "Roulez avec distinction" → ["Roulez avec", "distinction"] for the italic accent word. */
 const splitTitle = (title) => {
@@ -23,6 +27,8 @@ const Hero = () => {
   const [pickupLocation, setPickupLocation] = useState('')
   const { t } = useI18n()
   const { pickupDate, setPickupDate, returnDate, setReturnDate, navigate, pickupLocations } = useAppContext()
+  const { activeTheme } = useSeasonalTheme()
+  const themeClass = SEASONAL_THEMES[activeTheme]?.cssClass || ''
   const heroRef = useRef(null)
   useHeroCamera(heroRef)
 
@@ -69,11 +75,22 @@ const Hero = () => {
   const [titleLead, titleAccent] = splitTitle(t('hero.title'))
 
   return (
-    <section ref={heroRef} className="hx" aria-labelledby="hero-title">
+    <section
+      ref={heroRef}
+      className={`hx${themeClass ? ` ${themeClass}` : ''}`}
+      aria-labelledby="hero-title"
+      data-seasonal={activeTheme || undefined}
+    >
       <div className="hx-backdrop" aria-hidden="true">
         <span className="hx-glow" />
         <span className="hx-floor" />
       </div>
+
+      {activeTheme ? (
+        <Suspense fallback={null}>
+          <SeasonalOverlay themeId={activeTheme} />
+        </Suspense>
+      ) : null}
 
       <div className="hx-inner page-pad page-shell">
         <header className="hx-copy">

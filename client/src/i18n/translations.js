@@ -448,6 +448,11 @@ export const en = {
     pricePending: 'To confirm',
     noOnlinePayment: 'No payment has been taken online.',
   },
+  seasonal: {
+    newYear2027: {
+      greeting: 'Happy New Year 2027',
+    },
+  },
   cookieConsent: {
     title: 'Cookies & privacy',
     body: 'We use marketing cookies (Meta Pixel) to measure our ads and show you relevant HDN Car offers. They are optional and only activated if you accept.',
@@ -1095,6 +1100,11 @@ export const fr = {
     pricePending: 'À confirmer',
     noOnlinePayment: 'Aucun paiement n’a été encaissé en ligne.',
   },
+  seasonal: {
+    newYear2027: {
+      greeting: 'Bonne année 2027',
+    },
+  },
   cookieConsent: {
     title: 'Cookies et confidentialité',
     body: 'Nous utilisons des cookies marketing (Meta Pixel) pour mesurer nos publicités et vous proposer des offres HDN Car pertinentes. Ils sont facultatifs et activés uniquement si vous acceptez.',
@@ -1741,6 +1751,11 @@ export const es = {
     extras: 'Extras',
     pricePending: 'Por confirmar',
     noOnlinePayment: 'No se ha cobrado ningún pago en línea.',
+  },
+  seasonal: {
+    newYear2027: {
+      greeting: 'Feliz Año Nuevo 2027',
+    },
   },
   cookieConsent: {
     title: 'Cookies y privacidad',

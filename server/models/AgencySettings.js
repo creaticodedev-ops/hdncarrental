@@ -93,6 +93,22 @@ const companyProfileSchema = new mongoose.Schema(
 );
 
 /**
+ * Public-site appearance. `activeTheme` is empty when the original design is shown.
+ * Future seasonal editions are added to the enum without rebuilding the homepage.
+ * Enum values live in appearanceService.APPEARANCE_THEMES (keep in sync).
+ */
+const appearanceSchema = new mongoose.Schema(
+  {
+    activeTheme: {
+      type: String,
+      enum: ['', 'new-year-2027'],
+      default: '',
+    },
+  },
+  { _id: false },
+);
+
+/**
  * Per-agency runtime settings (owner-scoped).
  */
 const agencySettingsSchema = new mongoose.Schema(
@@ -111,6 +127,7 @@ const agencySettingsSchema = new mongoose.Schema(
     optionalServicesConfigured: { type: Boolean, default: false },
     optionalServices: { type: [optionalServiceSchema], default: undefined },
     companyProfile: { type: companyProfileSchema, default: () => ({ ...OFFICIAL_COMPANY_PROFILE }) },
+    appearance: { type: appearanceSchema, default: () => ({ activeTheme: '' }) },
   },
   { timestamps: true },
 );

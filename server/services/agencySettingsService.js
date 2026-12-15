@@ -134,6 +134,19 @@ export const serializeAgencySettings = async (ownerId, doc) => {
     doc?.companyProfile?.toObject?.() || doc?.companyProfile || {},
   );
   const { getOptionalServices } = await import('./optionalServicesService.js');
+  const { normalizeAppearance } = await import('./appearanceService.js');
+
+  let appearanceRaw = doc?.appearance;
+  try {
+    if (ownerId) {
+      const leanAppearance = await AgencySettings.findOne({ owner: ownerId })
+        .select('appearance')
+        .lean();
+      if (leanAppearance?.appearance) appearanceRaw = leanAppearance.appearance;
+    }
+  } catch {
+    /* use doc snapshot */
+  }
 
   return {
     whatsappReservationNumber: doc?.whatsappReservationNumber || '',
@@ -141,6 +154,7 @@ export const serializeAgencySettings = async (ownerId, doc) => {
     bookingSettings: normalizeBookingSettings(bookingRaw || {}),
     optionalServices: await getOptionalServices(ownerId),
     companyProfile,
+    appearance: normalizeAppearance(appearanceRaw || {}),
     effective: {
       reservationDial: dials.reservationDial,
       confirmationDial: dials.confirmationDial,

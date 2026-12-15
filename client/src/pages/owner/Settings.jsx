@@ -10,6 +10,7 @@ import PromotionsPanel from './settings/PromotionsPanel'
 import WhatsAppSettingsPanel from './settings/WhatsAppSettingsPanel'
 import GeneralSettingsPanel from './settings/GeneralSettingsPanel'
 import CompanyBrandingPanel from './settings/CompanyBrandingPanel'
+import AppearanceSettingsPanel from './settings/AppearanceSettingsPanel'
 import ComingSoonPanel from './settings/ComingSoonPanel'
 import { LoadingBlock, settingsUi } from './settings/settingsUi'
 
@@ -27,6 +28,7 @@ const Settings = () => {
   const [bookingSettings, setBookingSettings] = useState(null)
   const [optionalServices, setOptionalServices] = useState([])
   const [companyProfile, setCompanyProfile] = useState(null)
+  const [appearance, setAppearance] = useState({ activeTheme: '' })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -35,6 +37,7 @@ const Settings = () => {
     { id: 'promotions', label: t('admin.settings.tabPromotions'), blurb: t('admin.settings.navPromotionsBlurb') },
     { id: 'whatsapp', label: t('admin.settings.tabWhatsApp'), blurb: t('admin.settings.navWhatsAppBlurb') },
     { id: 'branding', label: t('admin.settings.tabBranding'), blurb: t('admin.settings.navBrandingBlurb') },
+    { id: 'appearance', label: t('admin.settings.tabAppearance'), blurb: t('admin.settings.navAppearanceBlurb') },
     { id: 'general', label: t('admin.settings.tabGeneral'), blurb: t('admin.settings.navGeneralBlurb') },
     { id: 'future', label: t('admin.settings.tabFuture'), blurb: t('admin.settings.navFutureBlurb') },
   ]), [t])
@@ -62,6 +65,7 @@ const Settings = () => {
       setBookingSettings(s.bookingSettings || null)
       setOptionalServices(Array.isArray(s.optionalServices) ? s.optionalServices : [])
       setCompanyProfile(s.companyProfile || null)
+      setAppearance(s.appearance || { activeTheme: '' })
     } catch (err) {
       const msg = getErrorMessage(err)
       setError(msg)
@@ -180,6 +184,14 @@ const Settings = () => {
                   initial={companyProfile}
                   t={t}
                   onSaved={(saved) => setCompanyProfile(saved)}
+                />
+              )}
+              {tab === 'appearance' && (
+                <AppearanceSettingsPanel
+                  axios={axios}
+                  initial={appearance}
+                  t={t}
+                  onSaved={(saved) => setAppearance(saved)}
                 />
               )}
               {tab === 'general' && (
