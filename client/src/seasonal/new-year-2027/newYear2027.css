@@ -77,7 +77,19 @@
 .hx--theme-new-year-2027 .hx-title-lead,
 .hx--theme-new-year-2027 .hx-lead,
 .hx--theme-new-year-2027 .hx-kicker {
-  text-shadow: 0 1px 0 rgba(255, 252, 248, 0.55);
+  color: inherit;
+  opacity: 1;
+  text-shadow:
+    0 1px 0 rgba(255, 252, 248, 0.7),
+    0 0 18px rgba(255, 252, 248, 0.35);
+}
+
+.hx--theme-new-year-2027 .hx-title-lead {
+  color: var(--color-ink, #161210);
+}
+
+.hx--theme-new-year-2027 .hx-title-accent {
+  color: var(--ny27-red, #8f1f1f);
 }
 
 .hx--theme-new-year-2027 .hx-cta {
@@ -218,8 +230,21 @@
 }
 
 .ny27-snow--near {
-  opacity: 0.95;
+  opacity: 0.75;
   z-index: 4;
+  /* Keep flakes from milking the vehicle / form zone */
+  -webkit-mask-image: radial-gradient(
+    ellipse 48% 42% at 62% 52%,
+    transparent 0%,
+    transparent 35%,
+    #000 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 48% 42% at 62% 52%,
+    transparent 0%,
+    transparent 35%,
+    #000 78%
+  );
 }
 
 .ny27-golddust {
@@ -559,21 +584,23 @@
     opacity: 0.75;
   }
 
+  /* Keep greeting clear of the H1 — sit between vehicle and booking dock */
   .ny27-greeting-wrap {
-    top: clamp(4.2rem, 12vh, 5.5rem);
-    bottom: auto;
-    right: 3vw;
-    left: auto;
-    transform: translateY(8px) scale(0.94);
-    justify-content: flex-end;
+    top: auto;
+    bottom: clamp(10.5rem, 30vh, 14.5rem);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%) translateY(10px) scale(0.92);
+    justify-content: center;
+    filter: drop-shadow(0 4px 14px rgba(120, 80, 20, 0.35));
   }
 
   .ny27--entered .ny27-greeting-wrap {
-    transform: translateY(0) scale(1);
+    transform: translateX(-50%) translateY(0) scale(0.95);
   }
 
   .ny27-greeting-stage {
-    max-width: min(58vw, 14rem);
+    max-width: min(70vw, 16rem);
   }
 
   .ny27-tree {
