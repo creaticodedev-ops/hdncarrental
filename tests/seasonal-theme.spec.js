@@ -91,6 +91,41 @@ test.describe('New Year 2027 seasonal theme', () => {
       await cityBtn.click({ trial: true }).catch(() => {})
     }
     await expect(page.locator('.hx-book')).toBeVisible()
+
+    // Mobile poster: full vehicle, greeting clear of car + booking.
+    const isMobile = test.info().project.name.includes('mobile')
+    if (isMobile) {
+      const geometry = await page.evaluate(() => {
+        const box = (sel) => {
+          const el = document.querySelector(sel)
+          if (!el) return null
+          const r = el.getBoundingClientRect()
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }
+        }
+        const vw = document.documentElement.clientWidth
+        const car = box('.hx-car')
+        const greet = box('.ny27-greeting-wrap')
+        const book = box('.hx-book')
+        const title = box('.hx-title')
+        const overlap = (a, b) =>
+          !!a && !!b && !(a.bottom < b.top || a.top > b.bottom || a.right < b.left || a.left > b.right)
+        return {
+          vw,
+          carCropped: car ? car.left < -2 || car.right > vw + 2 : true,
+          carWidthRatio: car ? car.width / vw : 0,
+          greetOnCar: overlap(greet, car),
+          greetOnBook: overlap(greet, book),
+          greetOnTitle: overlap(greet, title),
+          overflowX: document.documentElement.scrollWidth > vw + 1,
+        }
+      })
+      expect(geometry.carCropped).toBe(false)
+      expect(geometry.carWidthRatio).toBeLessThanOrEqual(1.02)
+      expect(geometry.greetOnCar).toBe(false)
+      expect(geometry.greetOnBook).toBe(false)
+      expect(geometry.greetOnTitle).toBe(false)
+      expect(geometry.overflowX).toBe(false)
+    }
   })
 
   test('toggling off removes the layer and stops seasonal requests', async ({ page }) => {

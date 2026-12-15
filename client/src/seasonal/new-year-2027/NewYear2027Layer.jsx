@@ -40,6 +40,43 @@ export default function NewYear2027Layer({ placement = 'front' }) {
     }
   }, [])
 
+  /* Mobile: pin greeting under copy so it never sits on the car or booking card. */
+  useEffect(() => {
+    if (placement !== 'front') return undefined
+
+    const syncGreetTop = () => {
+      const hero = document.querySelector('.hx--theme-new-year-2027')
+      const copy = document.querySelector('.hx--theme-new-year-2027 .hx-copy')
+      const front = document.querySelector('.ny27--front')
+      if (!hero || !copy || !front) return
+      if (window.innerWidth > 767) {
+        front.style.removeProperty('--ny27-greet-top')
+        return
+      }
+      const heroTop = hero.getBoundingClientRect().top
+      const copyBottom = copy.getBoundingClientRect().bottom
+      const top = Math.max(0, copyBottom - heroTop + 6)
+      front.style.setProperty('--ny27-greet-top', `${Math.round(top)}px`)
+    }
+
+    syncGreetTop()
+    const raf = window.requestAnimationFrame(syncGreetTop)
+    window.addEventListener('resize', syncGreetTop)
+    window.addEventListener('orientationchange', syncGreetTop)
+    const ro = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(syncGreetTop)
+      : null
+    const copy = document.querySelector('.hx--theme-new-year-2027 .hx-copy')
+    if (copy && ro) ro.observe(copy)
+
+    return () => {
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener('resize', syncGreetTop)
+      window.removeEventListener('orientationchange', syncGreetTop)
+      ro?.disconnect()
+    }
+  }, [placement, entered, density])
+
   const lights = useMemo(
     () => [
       { top: '10%', left: '6%', delay: '0s', size: 8 },
