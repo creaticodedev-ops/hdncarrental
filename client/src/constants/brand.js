@@ -1,7 +1,13 @@
 export const BRAND_NAME = 'HDN Car'
 
-/** Official HDN Car Instagram — keep Footer / mobile header in sync */
-export const INSTAGRAM_URL = 'https://www.instagram.com/haddane_car?igsh=MTY0NzI5dGl0cmQ3OQ=='
+/** Official HDN Car Instagram — keep Footer / mobile header / Find Us in sync */
+export const INSTAGRAM_URL = 'https://www.instagram.com/haddane_car/'
+
+/**
+ * Official HDN Car TikTok — verified 2026-12-15:
+ * @hdncar bio matches brand + phone 06 61 86 51 84 (location voiture Maroc).
+ */
+export const TIKTOK_URL = 'https://www.tiktok.com/@hdncar'
 
 /** Support channels used by the admin help menu and the trial screen */
 export const SUPPORT_PHONE = '+212665330116'

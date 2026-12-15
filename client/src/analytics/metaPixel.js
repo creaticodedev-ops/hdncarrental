@@ -400,7 +400,11 @@ export const getMetaBrowserIds = () => {
 
 const WHATSAPP_HOSTS = new Set(['wa.me', 'api.whatsapp.com', 'web.whatsapp.com', 'whatsapp.com', 'www.whatsapp.com'])
 
-export const classifyContactHref = (href = '') => {
+export const classifyContactHref = (href = '', networkHint = '') => {
+  const hint = String(networkHint || '').toLowerCase()
+  if (hint === 'whatsapp' || hint === 'instagram' || hint === 'tiktok' || hint === 'phone' || hint === 'email') {
+    return hint
+  }
   const value = String(href || '').trim()
   if (!value) return null
   const lower = value.toLowerCase()
@@ -408,9 +412,10 @@ export const classifyContactHref = (href = '') => {
   if (lower.startsWith('mailto:')) return 'email'
   try {
     const url = new URL(value, 'https://placeholder.invalid')
-    if (url.protocol.startsWith('http') && WHATSAPP_HOSTS.has(url.hostname.toLowerCase())) {
-      return 'whatsapp'
-    }
+    const host = url.hostname.toLowerCase()
+    if (url.protocol.startsWith('http') && WHATSAPP_HOSTS.has(host)) return 'whatsapp'
+    if (host.includes('instagram.com')) return 'instagram'
+    if (host.includes('tiktok.com')) return 'tiktok'
   } catch {
     /* not a URL */
   }
@@ -421,13 +426,14 @@ const placementFor = (anchor) => {
   if (anchor.dataset?.analyticsSource) return anchor.dataset.analyticsSource
   if (anchor.closest('footer')) return 'footer'
   if (anchor.closest('nav, header')) return 'header'
+  if (anchor.closest('.hdn-wa-float')) return 'floating_whatsapp'
   return 'page'
 }
 
 const onDocumentClick = (event) => {
   const anchor = event.target?.closest?.('a[href]')
   if (!anchor) return
-  const method = classifyContactHref(anchor.getAttribute('href'))
+  const method = classifyContactHref(anchor.getAttribute('href'), anchor.dataset?.socialNetwork)
   if (!method) return
   trackContact({ method, placement: placementFor(anchor) })
 }

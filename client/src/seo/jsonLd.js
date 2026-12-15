@@ -16,7 +16,8 @@ export const organizationJsonLd = () => ({
     addressCountry: NAP.addressCountry,
   },
   sameAs: [
-    'https://www.instagram.com/haddane_car',
+    'https://www.instagram.com/haddane_car/',
+    'https://www.tiktok.com/@hdncar',
   ],
 })
 

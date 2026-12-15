@@ -295,8 +295,36 @@ export const trackContactClick = ({ source, method } = {}) => {
   })
 }
 
+/** Instagram / TikTok / other social outbound clicks (not a booking conversion). */
+export const trackSocialClick = ({ network, source } = {}) => {
+  if (!network) return
+  trackEvent('social_click', {
+    network: String(network),
+    source: source || 'unknown',
+  })
+}
+
+const classifySocialHost = (href = '') => {
+  try {
+    const host = new URL(href, 'https://placeholder.invalid').hostname.toLowerCase()
+    if (host.includes('instagram.com')) return 'instagram'
+    if (host.includes('tiktok.com')) return 'tiktok'
+    if (
+      host === 'wa.me'
+      || host.endsWith('.wa.me')
+      || host.includes('whatsapp.com')
+      || host.includes('api.whatsapp.com')
+    ) {
+      return 'whatsapp'
+    }
+  } catch {
+    /* ignore */
+  }
+  return null
+}
+
 /**
- * Capture tel: / mailto: / wa.me clicks without requiring every link to wire handlers.
+ * Capture tel: / mailto: / wa.me / social clicks without requiring every link to wire handlers.
  * Deduped against explicit track* calls via the shared recentEventKeys window.
  */
 export const bindOutboundContactTracking = () => {
@@ -307,6 +335,7 @@ export const bindOutboundContactTracking = () => {
     const href = String(anchor.getAttribute('href') || '')
     if (!href || href === '#') return
     const source = anchor.dataset?.analyticsSource || 'link'
+    const networkHint = anchor.dataset?.socialNetwork || ''
 
     if (href.startsWith('tel:')) {
       trackPhoneClick({ source })
@@ -317,9 +346,16 @@ export const bindOutboundContactTracking = () => {
       trackContactClick({ source, method: 'email' })
       return
     }
-    if (href.includes('wa.me/') || href.includes('api.whatsapp.com/') || href.includes('whatsapp.com/send')) {
+
+    const network = networkHint || classifySocialHost(href)
+    if (network === 'whatsapp') {
       trackWhatsAppClick({ source })
       trackContactClick({ source, method: 'whatsapp' })
+      return
+    }
+    if (network === 'instagram' || network === 'tiktok') {
+      trackSocialClick({ network, source })
+      trackContactClick({ source, method: network })
     }
   }
   document.addEventListener('click', onClick, true)
@@ -337,5 +373,6 @@ export default {
   trackWhatsAppClick,
   trackPhoneClick,
   trackContactClick,
+  trackSocialClick,
   bindOutboundContactTracking,
 }

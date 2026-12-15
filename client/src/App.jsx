@@ -22,6 +22,7 @@ const BookingConfirmation = lazy(() => import('./pages/BookingConfirmation'))
 const CompleteBooking = lazy(() => import('./pages/CompleteBooking'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Footer = lazy(() => import('./components/Footer'))
+const FloatingWhatsApp = lazy(() => import('./components/FloatingWhatsApp'))
 const Login = lazy(() => import('./components/Login'))
 
 const Layout = lazy(() => import('./pages/owner/Layout'))
@@ -209,6 +210,11 @@ const App = () => {
       {!hidePublicChrome && (
         <Suspense fallback={null}>
           <Footer />
+        </Suspense>
+      )}
+      {!hidePublicChrome && (
+        <Suspense fallback={null}>
+          <FloatingWhatsApp />
         </Suspense>
       )}
     </ErrorBoundary>

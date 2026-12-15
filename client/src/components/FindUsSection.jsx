@@ -7,6 +7,7 @@ import { NAP, AGENCY_MAP } from '../seo/constants'
 import { BRAND_NAME } from '../constants/brand'
 import { buildWaMeUrl } from '../utils/whatsapp'
 import { booking } from './ui/bookingUi'
+import SocialFollow from './social/SocialFollow'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
@@ -291,6 +292,16 @@ const FindUsSection = () => {
             </div>
           </Motion.aside>
         </div>
+
+        <Motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, delay: 0.05 }}
+          className="mx-auto mt-8 max-w-6xl rounded-[1.35rem] border border-borderColor/60 bg-white/90 px-5 py-6 shadow-[0_16px_40px_-36px_rgba(22,18,16,0.35)] backdrop-blur-sm sm:mt-10 sm:px-8 sm:py-7"
+        >
+          <SocialFollow source="find_us" variant="labeled" whatsappMessage={t('findUs.whatsappMessage', { brand: BRAND_NAME })} />
+        </Motion.div>
       </div>
     </section>
   )

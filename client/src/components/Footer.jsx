@@ -3,13 +3,14 @@ import { assets } from '../assets/assets'
 import { motion as Motion } from 'framer-motion'
 import { useI18n } from '../i18n/I18nContext'
 import { Link } from 'react-router-dom'
-import { BRAND_NAME, INSTAGRAM_URL } from '../constants/brand'
+import { BRAND_NAME } from '../constants/brand'
 import { getPublishedCities } from '../seo/data/cities'
 import { SEO_CATEGORIES } from '../seo/data/categories'
 import { useAppContext } from '../context/AppContext'
 import { airportsFromLocations } from '../seo/data/airports'
 import { NAP } from '../seo/constants'
 import { openConsentPreferences } from '../analytics/consent'
+import SocialFollow from './social/SocialFollow'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 20 },
@@ -45,23 +46,16 @@ const Footer = () => {
             {t('footer.description')}
           </Motion.p>
 
-          <Motion.div {...fadeUp(0.4)} className="flex items-center gap-4 mt-6">
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${BRAND_NAME} Instagram`}
-              className="inline-flex"
-            >
-              <img src={assets.instagram_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
-            </a>
+          <Motion.div {...fadeUp(0.4)} className="mt-6 space-y-4">
+            <SocialFollow source="footer" variant="compact" />
             <a
               href={`mailto:${NAP.email}`}
               aria-label="Email"
-              data-analytics-source="footer_social"
-              className="inline-flex"
+              data-analytics-source="footer_email"
+              className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-ink"
             >
-              <img src={assets.gmail_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
+              <img src={assets.gmail_logo} className="h-5 w-5 opacity-80" alt="" />
+              {NAP.email}
             </a>
           </Motion.div>
         </div>
