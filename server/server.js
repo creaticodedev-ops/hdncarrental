@@ -17,6 +17,7 @@ import contractRouter from "./routes/contractRoutes.js";
 import invoiceRouter from "./routes/invoiceRoutes.js";
 import exportTemplateRouter from "./routes/exportTemplateRoutes.js";
 import { protectDocumentUploads } from "./middleware/uploadAccess.js";
+import { buildAllowedOrigins, isOriginAllowed } from "./utils/corsOrigins.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDistPath = path.resolve(__dirname, "../client/dist");
@@ -49,23 +50,22 @@ if (process.env.TRUST_PROXY === "true" || process.env.NODE_ENV === "production")
 
 await connectDB();
 
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((o) => o.trim()).filter(Boolean)
-  : [ "https://hdncar.com",
-      "https://www.hdncar.com",
-      "http://localhost:5173",
-      "http://localhost:3000"];
+const allowedOrigins = buildAllowedOrigins();
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isOriginAllowed(origin, allowedOrigins)) {
         callback(null, true);
-      } else if (process.env.NODE_ENV !== "production") {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
+        return;
       }
+      // Non-production: allow local tooling. Production: deny without throwing
+      // (throwing floods Render logs with "Not allowed by CORS" on every probe).
+      if (process.env.NODE_ENV !== "production") {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
     },
     credentials: true,
   })
