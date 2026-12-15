@@ -531,22 +531,54 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+  .hx--theme-new-year-2027 .hx-inner {
+    gap: 0.45rem;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'copy'
+      'greet'
+      'stage'
+      'book';
+  }
+
+  .hx--theme-new-year-2027 .hx-inner::after {
+    content: '';
+    grid-area: greet;
+    display: block;
+    height: clamp(3rem, 6vw, 3.75rem);
+    pointer-events: none;
+  }
+
+  .hx--theme-new-year-2027 .hx-car {
+    width: min(100%, 34rem);
+    max-width: 100%;
+    margin-inline: auto;
+    transform: none !important;
+  }
+
   .ny27-greeting-wrap {
-    top: clamp(5.5rem, 12vh, 7.5rem);
-    right: max(1rem, 3vw);
-    left: auto;
+    top: var(--ny27-greet-top, 8rem);
+    left: 50%;
+    right: auto;
+    width: min(42vw, 16rem);
+    justify-content: center;
+    transform: translateX(-50%) translateY(6px) scale(0.96);
+  }
+
+  .ny27--entered .ny27-greeting-wrap {
+    transform: translateX(-50%) translateY(0) scale(1);
   }
 
   .ny27-greeting-stage {
-    max-width: min(34vw, 15rem);
+    max-width: 100%;
   }
 
   .ny27-corner {
-    width: clamp(7rem, 22vw, 11rem);
+    width: clamp(6rem, 18vw, 9rem);
   }
 
   .ny27-gifts {
-    width: clamp(4.5rem, 14vw, 7rem);
+    width: clamp(4rem, 12vw, 6.5rem);
   }
 }
 
@@ -580,7 +612,7 @@
     content: '';
     grid-area: greet;
     display: block;
-    height: clamp(2.75rem, 8vw, 3.4rem);
+    height: clamp(3.4rem, 9.5vw, 4.1rem);
     pointer-events: none;
   }
 
@@ -778,7 +810,7 @@
   }
 
   .hx--theme-new-year-2027 .hx-inner::after {
-    height: 2.4rem;
+    height: clamp(2.6rem, 8vw, 3.1rem);
   }
 
   .hx--theme-new-year-2027 .hx-title {
@@ -786,15 +818,38 @@
   }
 
   .ny27-greeting-wrap {
-    width: min(72vw, 15.5rem);
+    width: min(64vw, 14rem);
   }
 
   .hx--theme-new-year-2027 .hx-stage {
-    min-height: 9.25rem;
+    min-height: 8.5rem;
+  }
+
+  .hx--theme-new-year-2027 .hx-car {
+    width: min(94%, 20rem);
   }
 
   .hx--theme-new-year-2027 .hx-trust {
     display: none;
+  }
+}
+
+/* Extra-short (e.g. 320×568) */
+@media (max-width: 767px) and (max-height: 600px) {
+  .hx--theme-new-year-2027 .hx-inner::after {
+    height: 2.2rem;
+  }
+
+  .ny27-greeting-wrap {
+    width: min(58vw, 12.5rem);
+  }
+
+  .ny27-tree {
+    display: none;
+  }
+
+  .hx--theme-new-year-2027 .hx-stage {
+    min-height: 7.5rem;
   }
 }
 
@@ -859,7 +914,7 @@
     transform: none !important;
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1023px) {
     .ny27--entered .ny27-greeting-wrap {
       transform: translateX(-50%) !important;
     }

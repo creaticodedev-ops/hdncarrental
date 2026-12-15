@@ -49,7 +49,7 @@ export default function NewYear2027Layer({ placement = 'front' }) {
       const copy = document.querySelector('.hx--theme-new-year-2027 .hx-copy')
       const front = document.querySelector('.ny27--front')
       if (!hero || !copy || !front) return
-      if (window.innerWidth > 767) {
+      if (window.innerWidth > 1023) {
         front.style.removeProperty('--ny27-greet-top')
         return
       }
