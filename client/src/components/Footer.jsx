@@ -80,7 +80,22 @@ const Footer = () => {
               <li><Link className="hover:text-gray-700 transition" to="/location-voiture-maroc">Location Maroc</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/location-voiture">Villes</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/location-voiture-aeroport">Aéroports</Link></li>
+              <li>
+                <Link className="hover:text-gray-700 transition" to="/location-voiture/casablanca">
+                  Aéroport Casablanca (CMN)
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-gray-700 transition" to="/location-voiture/marrakech">
+                  Aéroport Marrakech (RAK)
+                </Link>
+              </li>
               <li><Link className="hover:text-gray-700 transition" to="/guide">Guides</Link></li>
+              <li>
+                <Link className="hover:text-gray-700 transition" to="/location-voiture-maroc">
+                  Guide location Maroc
+                </Link>
+              </li>
               <li><Link className="hover:text-gray-700 transition" to="/a-propos">{t('footer.aboutUs')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/contact">{t('footer.contact')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/faq">FAQ</Link></li>

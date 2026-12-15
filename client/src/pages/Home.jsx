@@ -7,7 +7,7 @@ const FeaturedSection = lazy(() => import('../components/FeaturedSection'))
 const JourneyComposer = lazy(() => import('../components/JourneyComposer'))
 const Testimonial = lazy(() => import('../components/Testimonial'))
 const WhyChoose = lazy(() => import('../components/WhyChoose'))
-const SeoHomeModule = lazy(() => import('../components/SeoHomeModule'))
+const FindUsSection = lazy(() => import('../components/FindUsSection'))
 
 const FeaturedFallback = () => (
   <div className="min-h-[8rem] w-full md:min-h-[12rem]" aria-hidden />
@@ -40,7 +40,7 @@ const Home = () => {
         <WhyChoose />
       </Suspense>
       <Suspense fallback={<SectionFallback />}>
-        <SeoHomeModule />
+        <FindUsSection />
       </Suspense>
     </>
   )
