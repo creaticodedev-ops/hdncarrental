@@ -88,7 +88,7 @@ const Hero = () => {
 
       {activeTheme ? (
         <Suspense fallback={null}>
-          <SeasonalOverlay themeId={activeTheme} />
+          <SeasonalOverlay themeId={activeTheme} placement="back" />
         </Suspense>
       ) : null}
 
@@ -141,6 +141,12 @@ const Hero = () => {
           <p className="hx-trust">{t('hero.trustLine')}</p>
         </form>
       </div>
+
+      {activeTheme ? (
+        <Suspense fallback={null}>
+          <SeasonalOverlay themeId={activeTheme} placement="front" />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

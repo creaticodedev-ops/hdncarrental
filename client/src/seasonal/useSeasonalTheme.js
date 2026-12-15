@@ -30,6 +30,14 @@ const applyTheme = (theme) => {
 
 export const fetchSeasonalAppearance = async () => {
   try {
+    // Local-only preview override for visual QA (never shipped via production builds).
+    if (import.meta.env.DEV && typeof window !== 'undefined') {
+      const preview = new URLSearchParams(window.location.search).get('seasonalPreview')
+      if (preview !== null) {
+        applyTheme(isKnownTheme(preview) ? preview : THEME_NONE)
+        return cachedTheme
+      }
+    }
     const { data } = await publicApi.get('/api/user/appearance')
     applyTheme(data?.success ? data.appearance?.activeTheme : THEME_NONE)
   } catch {

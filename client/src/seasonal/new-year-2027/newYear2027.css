@@ -1,29 +1,53 @@
 /*
   HDN CAR — New Year 2027 Edition
-  Decorative overlays only. Loaded exclusively while the theme is active.
-  pointer-events: none on the entire layer. Booking form never moves.
+  Dual-layer: atmosphere behind content, décor framing the hero.
+  No full-bleed ivory veil. Loaded only while the theme is active.
 */
 
-/* ---------- Hero host overrides (scoped) ---------- */
+/* ---------- Hero host (scoped) ---------- */
 
 .hx--theme-new-year-2027 {
-  --ny27-ivory: #f7f1e8;
+  --ny27-ivory: #f4ebe0;
   --ny27-champagne: #e8d7b8;
   --ny27-gold: #c9a24a;
-  --ny27-gold-bright: #f0e0b0;
-  background:
-    radial-gradient(55% 48% at 72% 42%, rgba(201, 162, 74, 0.14), transparent 70%),
-    linear-gradient(165deg, #fbf7f0 0%, var(--ny27-ivory) 42%, #f0e8dc 100%);
+  --ny27-gold-bright: #f3e4b8;
+  --ny27-red: #8f1f1f;
+  /* Keep the original showroom base — seasonal scene adds atmosphere */
+  background: var(--color-light);
+  isolation: isolate;
 }
 
-/* Interactive hero content stays usable above festive overlays. */
+/* Soften stock hero glow — was washing the car with white */
+.hx--theme-new-year-2027 .hx-backdrop {
+  z-index: 0;
+  opacity: 0.55;
+}
+
+.hx--theme-new-year-2027 .hx-glow {
+  background:
+    radial-gradient(40% 42% at 70% 55%, rgba(143, 31, 31, 0.14), transparent 70%),
+    radial-gradient(36% 30% at 18% 16%, rgba(255, 255, 255, 0.45), transparent 72%);
+}
+
+.hx--theme-new-year-2027 .hx-floor {
+  background: linear-gradient(
+    to top,
+    rgba(235, 227, 222, 0.55) 0%,
+    rgba(235, 227, 222, 0.2) 42%,
+    transparent 100%
+  );
+}
+
+/*
+  Critical stacking: drop hx-inner's stacking context so seasonal front (z5)
+  can sit above the car (z4) while copy (z6) and booking (z7) stay on top.
+*/
 .hx--theme-new-year-2027 .hx-inner {
   position: relative;
-  z-index: 4;
+  z-index: auto;
 }
 
-.hx--theme-new-year-2027 .hx-copy,
-.hx--theme-new-year-2027 .hx-book {
+.hx--theme-new-year-2027 .hx-copy {
   position: relative;
   z-index: 6;
 }
@@ -33,28 +57,36 @@
   z-index: 4;
 }
 
-.hx--theme-new-year-2027 .hx-glow {
-  background:
-    radial-gradient(42% 46% at 68% 52%, rgba(143, 31, 31, 0.12), transparent 72%),
-    radial-gradient(40% 36% at 18% 12%, rgba(255, 252, 245, 0.95), transparent 70%),
-    radial-gradient(55% 48% at 88% 8%, rgba(232, 215, 184, 0.75), transparent 72%);
+.hx--theme-new-year-2027 .hx-book {
+  position: relative;
+  z-index: 7;
+  transform: none !important;
+  filter: none !important;
+  box-shadow:
+    0 18px 40px -20px rgba(28, 22, 18, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.85);
+  background: rgba(255, 252, 248, 0.96);
 }
 
-.hx--theme-new-year-2027 .hx-floor {
-  background: linear-gradient(
-    to top,
-    rgba(232, 215, 184, 0.55) 0%,
-    rgba(247, 241, 232, 0.35) 42%,
-    rgba(247, 241, 232, 0)
-  );
+.hx--theme-new-year-2027 .hx-book,
+.hx--theme-new-year-2027 .hx-book * {
+  animation: none !important;
+}
+
+.hx--theme-new-year-2027 .hx-title,
+.hx--theme-new-year-2027 .hx-title-lead,
+.hx--theme-new-year-2027 .hx-lead,
+.hx--theme-new-year-2027 .hx-kicker {
+  text-shadow: 0 1px 0 rgba(255, 252, 248, 0.55);
 }
 
 .hx--theme-new-year-2027 .hx-cta {
   position: relative;
   overflow: hidden;
+  background: var(--ny27-red);
   box-shadow:
-    0 14px 28px -16px rgba(143, 31, 31, 0.7),
-    0 0 0 1px rgba(201, 162, 74, 0.28);
+    0 14px 28px -14px rgba(143, 31, 31, 0.75),
+    0 0 0 1px rgba(201, 162, 74, 0.35);
 }
 
 .hx--theme-new-year-2027 .hx-cta::after {
@@ -63,514 +95,672 @@
   inset: 0;
   background: linear-gradient(
     105deg,
-    transparent 30%,
-    rgba(240, 224, 176, 0.45) 48%,
-    transparent 62%
+    transparent 28%,
+    rgba(243, 228, 184, 0.5) 48%,
+    transparent 64%
   );
-  transform: translateX(-120%);
-  animation: ny27-cta-sheen 4.8s ease-in-out infinite;
+  transform: translateX(-130%);
+  animation: ny27-cta-sheen 4.6s ease-in-out infinite;
   pointer-events: none;
 }
 
-/* Keep the booking shell rock-solid while the customer interacts. */
-.hx--theme-new-year-2027 .hx-book,
-.hx--theme-new-year-2027 .hx-book * {
-  animation: none !important;
-}
-
-.hx--theme-new-year-2027 .hx-book {
-  transform: none !important;
-  filter: none !important;
-}
-
+/* Vibrant car — restore premium red */
 .hx--theme-new-year-2027 .hx-car-img {
-  filter: drop-shadow(0 28px 40px rgba(22, 18, 16, 0.28));
+  filter:
+    drop-shadow(0 28px 42px rgba(22, 18, 16, 0.38))
+    saturate(1.22)
+    contrast(1.08)
+    brightness(1.03);
 }
 
 .hx--theme-new-year-2027 .hx-sheen {
-  opacity: 0.85;
+  opacity: 0.4;
 }
 
-/* ---------- Layer root ---------- */
+.hx--theme-new-year-2027 .hx-word {
+  opacity: 0.08;
+}
+
+/* ---------- Layer roots (no covering veil) ---------- */
 
 .ny27 {
   position: absolute;
   inset: 0;
-  z-index: 5;
   pointer-events: none;
   overflow: clip;
+}
+
+/* Atmosphere behind the vehicle */
+.ny27--back {
+  z-index: 0;
   opacity: 0;
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.03);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ny27.is-in {
+.ny27--back.ny27--entered {
   opacity: 1;
+  transform: scale(1);
 }
 
-.ny27-atmosphere {
-  position: absolute;
-  inset: 0;
-}
-
-.ny27-panorama {
+.ny27-scene-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 72% 42%;
-  opacity: 0.22;
-  transform: scale(1.04);
-  filter: saturate(0.92) contrast(0.96);
+  object-position: 68% 38%;
+  /* Source assets are bright ivory — keep them atmospheric, not milky */
+  opacity: 0.36;
+  filter: saturate(1.28) contrast(1.14) brightness(0.88);
+  /* Fade out over the vehicle so brand red stays punchy */
+  -webkit-mask-image: radial-gradient(
+    ellipse 58% 52% at 66% 54%,
+    transparent 0%,
+    transparent 38%,
+    #000 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 58% 52% at 66% 54%,
+    transparent 0%,
+    transparent 38%,
+    #000 72%
+  );
 }
 
-.ny27-ivory-veil {
+/* Soft edge blend only — never a full-screen veil */
+.ny27-scene-tint {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(251, 247, 240, 0.92) 0%, rgba(251, 247, 240, 0.55) 38%, rgba(251, 247, 240, 0.18) 62%, rgba(251, 247, 240, 0.45) 100%),
-    linear-gradient(180deg, rgba(251, 247, 240, 0.35) 0%, transparent 28%, transparent 62%, rgba(240, 232, 220, 0.55) 100%);
+    linear-gradient(
+      105deg,
+      rgba(250, 246, 239, 0.08) 0%,
+      transparent 38%,
+      transparent 100%
+    );
+  pointer-events: none;
 }
 
-.ny27-champagne-glow {
+.ny27-scene-vignette {
   position: absolute;
-  inset: 8% 5% auto auto;
-  width: min(48vw, 560px);
-  height: min(42vw, 420px);
-  background: radial-gradient(circle, rgba(201, 162, 74, 0.22), transparent 68%);
-  filter: blur(8px);
-  animation: ny27-glow-breathe 7s ease-in-out infinite;
+  inset: 0;
+  background: radial-gradient(75% 70% at 55% 45%, transparent 55%, rgba(28, 22, 18, 0.08) 100%);
+  pointer-events: none;
 }
+
+/* Décor / snow above the car, under copy + booking */
+.ny27--front {
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.ny27--front.ny27--entered {
+  opacity: 1;
+}
+
+/* ---------- Snow canvases ---------- */
 
 .ny27-snow {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-/* ---------- Corner foliage ---------- */
-
-.ny27-corner {
-  position: absolute;
-  width: clamp(7.5rem, 22vw, 15rem);
-  height: auto;
-  opacity: 0;
-  transform-origin: top center;
-  filter: drop-shadow(0 10px 18px rgba(22, 18, 16, 0.18));
-  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ny27.is-in .ny27-corner {
-  opacity: 0.96;
-}
-
-.ny27-corner--tl {
-  top: -0.4rem;
-  left: -0.6rem;
-  transform: rotate(-2deg) translateY(-12px);
-  animation: ny27-sway-left 6.5s ease-in-out infinite;
-}
-
-.ny27.is-in .ny27-corner--tl {
-  transform: rotate(-2deg) translateY(0);
-}
-
-.ny27-corner--tr {
-  top: -0.5rem;
-  right: -0.7rem;
-  transform: scaleX(-1) rotate(-2deg) translateY(-14px);
-  animation: ny27-sway-right 7.2s ease-in-out infinite;
-}
-
-.ny27.is-in .ny27-corner--tr {
-  transform: scaleX(-1) rotate(-2deg) translateY(0);
-}
-
-.ny27-lights {
-  position: absolute;
-  width: clamp(5rem, 14vw, 9rem);
-  height: clamp(3.5rem, 10vw, 6rem);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 20% 40%, rgba(255, 236, 180, 0.85) 0 2px, transparent 3px),
-    radial-gradient(circle at 55% 30%, rgba(255, 220, 140, 0.8) 0 2px, transparent 3px),
-    radial-gradient(circle at 78% 55%, rgba(255, 240, 200, 0.75) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 35% 70%, rgba(255, 210, 120, 0.7) 0 2px, transparent 3px);
-  filter: blur(0.2px);
-  opacity: 0.55;
-  animation: ny27-twinkle 2.8s ease-in-out infinite;
-}
-
-.ny27-lights--tl {
-  top: 1.2rem;
-  left: 1.4rem;
-}
-
-.ny27-lights--tr {
-  top: 1.4rem;
-  right: 1.6rem;
-  animation-delay: 1.1s;
-}
-
-/* ---------- Greeting typography ---------- */
-
-.ny27-greeting {
-  position: absolute;
-  z-index: 3;
-  top: clamp(4.8rem, 12vh, 6.5rem);
-  left: 50%;
-  width: min(72vw, 22rem);
-  transform: translateX(-50%) translateY(-8px) scale(0.96);
-  opacity: 0;
-  transition: opacity 1s ease 0.15s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-  filter: drop-shadow(0 8px 18px rgba(80, 50, 10, 0.28));
-}
-
-.ny27.is-in .ny27-greeting {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-}
-
-.ny27-greeting-img {
   display: block;
-  width: 100%;
-  height: auto;
 }
 
-.ny27-greeting-shimmer {
-  position: absolute;
-  inset: 8% 4%;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 248, 220, 0.55) 45%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-  transform: translateX(-130%);
-  animation: ny27-gold-shimmer 5.5s ease-in-out infinite;
-}
-
-.ny27-greeting-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------- Vehicle lighting ---------- */
-
-.ny27-car-sweep {
-  position: absolute;
-  z-index: 3;
-  top: 28%;
-  right: 2%;
-  width: min(58vw, 720px);
-  height: min(42vw, 380px);
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(240, 224, 176, 0.18) 48%,
-    transparent 64%
-  );
-  transform: translateX(-30%) skewX(-12deg);
-  animation: ny27-car-sweep 7.5s ease-in-out infinite;
-  mix-blend-mode: soft-light;
+.ny27-snow--far {
   opacity: 0.7;
+  z-index: 1;
 }
 
-.ny27-car-reflection {
+.ny27-snow--near {
+  opacity: 0.95;
+  z-index: 4;
+}
+
+.ny27-golddust {
   position: absolute;
-  z-index: 2;
-  left: 52%;
-  right: 4%;
-  bottom: 14%;
-  height: 18%;
-  background: linear-gradient(
-    to bottom,
-    rgba(143, 31, 31, 0.16),
-    rgba(201, 162, 74, 0.08),
-    transparent
-  );
-  filter: blur(10px);
-  opacity: 0.55;
-  transform: scaleY(-1);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-/* ---------- Ribbons & gifts ---------- */
+/* ---------- Ribbons / corners ---------- */
 
 .ny27-ribbons {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2%;
-  width: 100%;
-  height: auto;
-  max-height: 28%;
-  object-fit: cover;
-  object-position: center bottom;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 1s ease 0.25s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-  mix-blend-mode: screen;
-  animation: ny27-ribbon-drift 12s ease-in-out infinite;
+  left: 50%;
+  bottom: -6%;
+  width: min(100%, 1200px);
+  transform: translateX(-50%);
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
+  z-index: 1;
+  animation: ny27-ribbon-drift 14s ease-in-out infinite;
+  pointer-events: none;
 }
 
-.ny27.is-in .ny27-ribbons {
-  opacity: 0.72;
-  transform: translateY(0);
-}
-
-.ny27-gifts {
+.ny27-corner {
   position: absolute;
-  bottom: 0.2rem;
-  width: clamp(5.5rem, 16vw, 11rem);
+  top: -2%;
+  width: clamp(9rem, 22vw, 16rem);
   height: auto;
+  z-index: 6;
+  filter: drop-shadow(0 8px 16px rgba(40, 28, 18, 0.18));
   opacity: 0;
-  filter: drop-shadow(0 12px 20px rgba(22, 18, 16, 0.22));
-  transition: opacity 0.9s ease 0.35s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+  transition: opacity 0.9s ease 0.25s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
 }
 
-.ny27.is-in .ny27-gifts {
-  opacity: 0.95;
+.ny27--entered .ny27-corner {
+  opacity: 0.9;
 }
 
-.ny27-gifts--left {
-  left: -0.4rem;
-  transform: translateY(18px) rotate(-3deg);
+.ny27-corner--tl {
+  left: -1.5%;
+  transform-origin: 20% 10%;
+  transform: translateY(-12px) rotate(-2deg);
+  animation: ny27-sway-left 6.8s ease-in-out infinite;
 }
 
-.ny27.is-in .ny27-gifts--left {
-  transform: translateY(0) rotate(-3deg);
+.ny27--entered .ny27-corner--tl {
+  transform: translateY(0) rotate(0deg);
 }
 
-.ny27-gifts--right {
-  right: -0.5rem;
-  transform: scaleX(-1) translateY(20px) rotate(-2deg);
-  width: clamp(4.5rem, 13vw, 9rem);
+.ny27-corner--tr {
+  right: -1.5%;
+  transform: scaleX(-1) translateY(-12px) rotate(-2deg);
+  transform-origin: 80% 10%;
+  animation: ny27-sway-right 7.4s ease-in-out infinite;
 }
 
-.ny27.is-in .ny27-gifts--right {
-  transform: scaleX(-1) translateY(0) rotate(-2deg);
+.ny27--entered .ny27-corner--tr {
+  transform: scaleX(-1) translateY(0) rotate(0deg);
 }
+
+/* ---------- Twinkling lights ---------- */
+
+.ny27-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.ny27-light {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e0 0%, #f0d070 35%, transparent 70%);
+  box-shadow:
+    0 0 10px 3px rgba(240, 208, 112, 0.65),
+    0 0 22px 8px rgba(201, 162, 74, 0.35);
+  animation: ny27-twinkle 2.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* ---------- Swinging baubles ---------- */
 
 .ny27-bauble {
   position: absolute;
-  bottom: 5.5rem;
-  right: clamp(5rem, 14vw, 10rem);
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, #fff6d8 0%, #c41e2a 42%, #7a1018 100%);
-  box-shadow:
-    0 0 0 1px rgba(201, 162, 74, 0.45),
-    0 8px 16px rgba(22, 18, 16, 0.2);
-  transform-origin: top center;
-  animation: ny27-bauble-swing 4.6s ease-in-out infinite;
-  opacity: 0.9;
+  z-index: 6;
+  transform-origin: 50% -18px;
+  animation: ny27-bauble-swing 4.4s ease-in-out infinite;
+  box-shadow: 0 4px 10px rgba(40, 28, 18, 0.25);
 }
 
 .ny27-bauble::before {
   content: '';
   position: absolute;
-  top: -0.55rem;
   left: 50%;
+  bottom: 100%;
   width: 1px;
-  height: 0.55rem;
+  height: 18px;
   background: linear-gradient(to bottom, transparent, var(--ny27-gold));
   transform: translateX(-50%);
 }
 
-/* ---------- Desktop placement ---------- */
-
-@media (min-width: 1024px) {
-  .ny27-greeting {
-    top: clamp(5.2rem, 10vh, 7rem);
-    left: auto;
-    right: clamp(6%, 8vw, 12%);
-    width: min(28vw, 22rem);
-    transform: translateY(-8px) scale(0.96);
-  }
-
-  .ny27.is-in .ny27-greeting {
-    transform: translateY(0) scale(1);
-  }
-
-  .ny27-panorama {
-    object-position: 78% 40%;
-    opacity: 0.28;
-  }
-
-  .ny27-car-sweep {
-    right: 4%;
-    top: 22%;
-  }
-
-  .ny27-car-reflection {
-    left: 48%;
-    bottom: 16%;
-  }
+.ny27-bauble--red {
+  background: radial-gradient(circle at 35% 30%, #e85a5a, #8f1f1f 70%);
 }
 
-/* ---------- Tablet ---------- */
+.ny27-bauble--gold {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a 70%);
+}
+
+/* ---------- Gifts ---------- */
+
+.ny27-gifts {
+  position: absolute;
+  bottom: 1%;
+  width: clamp(5.5rem, 14vw, 9.5rem);
+  height: auto;
+  z-index: 4;
+  filter: drop-shadow(0 10px 18px rgba(40, 28, 18, 0.22));
+  opacity: 0;
+  transition: opacity 0.9s ease 0.4s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+}
+
+.ny27--entered .ny27-gifts {
+  opacity: 0.78;
+}
+
+.ny27-gifts--left {
+  left: 1%;
+  transform: translateY(16px) rotate(-3deg);
+}
+
+.ny27--entered .ny27-gifts--left {
+  transform: translateY(0) rotate(-2deg);
+}
+
+.ny27-gifts--right {
+  right: 1%;
+  transform: scaleX(-1) translateY(16px) rotate(-3deg);
+}
+
+.ny27--entered .ny27-gifts--right {
+  transform: scaleX(-1) translateY(0) rotate(-2deg);
+}
+
+/* Soft snowbank — CSS only, light edge only */
+.ny27-snowbank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(2.5rem, 7vh, 5rem);
+  z-index: 2;
+  background:
+    radial-gradient(90% 100% at 12% 100%, rgba(255, 252, 248, 0.4) 0%, transparent 60%),
+    radial-gradient(90% 100% at 88% 100%, rgba(255, 252, 248, 0.35) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ---------- Golden greeting + shimmer ---------- */
+
+.ny27-greeting-wrap {
+  position: absolute;
+  top: clamp(5.5rem, 14vh, 8.5rem);
+  right: max(1.25rem, 4vw);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  z-index: 6;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  transition:
+    opacity 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+  filter: drop-shadow(0 6px 18px rgba(120, 80, 20, 0.28));
+}
+
+.ny27--entered .ny27-greeting-wrap {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ny27-tree {
+  width: 1.35rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  background:
+    linear-gradient(135deg, transparent 40%, #c9a24a 40%, #c9a24a 60%, transparent 60%) center 18% / 55% 18% no-repeat,
+    linear-gradient(135deg, transparent 40%, #b8923e 40%, #b8923e 60%, transparent 60%) center 42% / 75% 22% no-repeat,
+    linear-gradient(135deg, transparent 40%, #a67f32 40%, #a67f32 60%, transparent 60%) center 68% / 95% 26% no-repeat,
+    linear-gradient(#8a6a28, #8a6a28) center 92% / 18% 14% no-repeat;
+  filter: drop-shadow(0 0 6px rgba(240, 208, 112, 0.45));
+  animation: ny27-tree-glow 3.8s ease-in-out infinite;
+}
+
+.ny27-greeting-stage {
+  position: relative;
+  display: inline-block;
+  max-width: min(28vw, 22rem);
+}
+
+.ny27-greeting {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(1.15) contrast(1.08) brightness(1.05);
+}
+
+.ny27-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 248, 220, 0.05) 38%,
+    rgba(255, 236, 170, 0.55) 50%,
+    rgba(255, 248, 220, 0.05) 62%,
+    transparent 78%
+  );
+  mix-blend-mode: soft-light;
+  transform: translateX(-120%);
+  animation: ny27-gold-shimmer 4.8s ease-in-out infinite;
+  pointer-events: none;
+  border-radius: 4px;
+}
+
+.ny27-spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, #fff8e0 0%, transparent 70%);
+  animation: ny27-spark-pulse 2.4s ease-in-out infinite;
+}
+
+.ny27-spark--a {
+  top: 8%;
+  right: -4%;
+}
+
+.ny27-spark--b {
+  bottom: 18%;
+  left: -2%;
+  animation-delay: 1.1s;
+}
+
+/* ---------- Car floor reflection ---------- */
+
+.ny27-car-glow {
+  position: absolute;
+  left: 52%;
+  bottom: 14%;
+  width: min(48vw, 34rem);
+  height: 3.5rem;
+  transform: translateX(-40%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 236, 180, 0.35) 0%,
+    rgba(201, 162, 74, 0.12) 45%,
+    transparent 72%
+  );
+  filter: blur(8px);
+  z-index: 2;
+  animation: ny27-car-glow 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 1023px) {
-  .ny27-corner {
-    width: clamp(6.5rem, 26vw, 11rem);
+  .ny27-greeting-wrap {
+    top: clamp(4.5rem, 11vh, 6.5rem);
+    right: 3vw;
   }
 
-  .ny27-gifts--right {
-    display: none;
+  .ny27-greeting-stage {
+    max-width: min(36vw, 16rem);
+  }
+
+  .ny27-corner {
+    width: clamp(7rem, 26vw, 12rem);
+  }
+
+  .ny27-gifts {
+    width: clamp(4.5rem, 16vw, 7rem);
   }
 
   .ny27-bauble {
     display: none;
   }
 
-  .ny27-car-sweep {
-    opacity: 0.45;
+  .ny27-car-glow {
+    bottom: 18%;
+    width: min(60vw, 24rem);
   }
 }
 
-/* ---------- Mobile: keep booking clear ---------- */
-
 @media (max-width: 767px) {
-  .ny27-panorama {
-    opacity: 0.16;
-    object-position: 70% 35%;
+  .ny27-scene-img {
+    opacity: 0.26;
+    object-position: 55% 32%;
+    -webkit-mask-image: radial-gradient(
+      ellipse 72% 48% at 50% 46%,
+      transparent 0%,
+      transparent 32%,
+      #000 78%
+    );
+    mask-image: radial-gradient(
+      ellipse 72% 48% at 50% 46%,
+      transparent 0%,
+      transparent 32%,
+      #000 78%
+    );
   }
 
   .ny27-corner {
-    width: clamp(5.5rem, 34vw, 8.5rem);
+    width: clamp(5.5rem, 34vw, 9rem);
   }
 
   .ny27-corner--tr {
-    opacity: 0.85;
+    right: -4%;
   }
 
-  .ny27-greeting {
-    top: calc(env(safe-area-inset-top) + 4.1rem);
-    width: min(78vw, 17rem);
-  }
-
-  .ny27-gifts--left {
-    width: clamp(4.8rem, 34vw, 7.5rem);
-    bottom: 0;
-    left: -0.2rem;
-    opacity: 0.82;
-  }
-
-  .ny27.is-in .ny27-gifts--left {
-    opacity: 0.82;
-  }
-
-  .ny27-ribbons {
-    max-height: 18%;
-    opacity: 0;
-  }
-
-  .ny27.is-in .ny27-ribbons {
-    opacity: 0.45;
-  }
-
-  .ny27-car-sweep,
-  .ny27-car-reflection {
+  .ny27-gifts--right {
     display: none;
   }
 
-  .ny27-lights {
-    opacity: 0.4;
+  .ny27-gifts--left {
+    left: 0;
+    bottom: 0;
+    width: clamp(3.5rem, 24vw, 5.5rem);
+    opacity: 0.75;
   }
 
-  /* Lift the booking dock above bottom décor without shifting interactive fields mid-use. */
+  .ny27-greeting-wrap {
+    top: clamp(4.2rem, 12vh, 5.5rem);
+    bottom: auto;
+    right: 3vw;
+    left: auto;
+    transform: translateY(8px) scale(0.94);
+    justify-content: flex-end;
+  }
+
+  .ny27--entered .ny27-greeting-wrap {
+    transform: translateY(0) scale(1);
+  }
+
+  .ny27-greeting-stage {
+    max-width: min(58vw, 14rem);
+  }
+
+  .ny27-tree {
+    display: none;
+  }
+
+  .ny27-ribbons {
+    opacity: 0.08;
+  }
+
+  .ny27-snowbank {
+    height: 2.5rem;
+    opacity: 0.65;
+  }
+
+  .ny27-light:nth-child(n + 7) {
+    display: none;
+  }
+
+  .ny27-car-glow {
+    bottom: 28%;
+    opacity: 0.55;
+  }
+
   .hx--theme-new-year-2027 .hx-book {
-    position: relative;
-    z-index: 4;
+    background: rgba(255, 252, 248, 0.98);
   }
 }
 
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .ny27,
+  .ny27-back,
+  .ny27-front,
   .ny27-corner,
-  .ny27-greeting,
   .ny27-gifts,
-  .ny27-ribbons {
-    transition: opacity 0.35s ease;
-    animation: none !important;
+  .ny27-greeting-wrap {
+    transition: opacity 0.35s ease !important;
+    transform: none !important;
   }
 
-  .ny27-champagne-glow,
-  .ny27-lights,
-  .ny27-greeting-shimmer,
-  .ny27-car-sweep,
+  .ny27--entered .ny27-corner--tl,
+  .ny27--entered .ny27-corner--tr,
+  .ny27--entered .ny27-gifts--left,
+  .ny27--entered .ny27-gifts--right,
+  .ny27--entered .ny27-greeting-wrap {
+    transform: none !important;
+  }
+
+  .ny27--entered .ny27-corner--tr,
+  .ny27--entered .ny27-gifts--right {
+    transform: scaleX(-1) !important;
+  }
+
+  .ny27-light,
   .ny27-bauble,
+  .ny27-shimmer,
+  .ny27-spark,
+  .ny27-ribbons,
+  .ny27-car-glow,
+  .ny27-tree,
   .hx--theme-new-year-2027 .hx-cta::after {
     animation: none !important;
   }
 
-  .ny27-snow {
-    display: none;
+  .ny27-snow,
+  .ny27-golddust {
+    display: none !important;
   }
 }
 
-/* ---------- Keyframes ---------- */
+.ny27--reduced .ny27-light,
+.ny27--reduced .ny27-bauble,
+.ny27--reduced .ny27-shimmer,
+.ny27--reduced .ny27-spark,
+.ny27--reduced .ny27-ribbons,
+.ny27--reduced .ny27-car-glow,
+.ny27--reduced .ny27-tree {
+  animation: none !important;
+}
+
+/* ---------- Keyframes (GPU-friendly) ---------- */
 
 @keyframes ny27-sway-left {
-  0%, 100% { transform: rotate(-2deg) translateY(0); }
-  50% { transform: rotate(1.4deg) translateY(2px); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(-1.6deg);
+  }
 }
 
 @keyframes ny27-sway-right {
-  0%, 100% { transform: scaleX(-1) rotate(-2deg) translateY(0); }
-  50% { transform: scaleX(-1) rotate(1.2deg) translateY(2px); }
+  0%,
+  100% {
+    transform: scaleX(-1) translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: scaleX(-1) translateY(2px) rotate(-1.6deg);
+  }
 }
 
 @keyframes ny27-twinkle {
-  0%, 100% { opacity: 0.35; filter: brightness(0.95); }
-  40% { opacity: 0.75; filter: brightness(1.15); }
-  70% { opacity: 0.5; filter: brightness(1.05); }
-}
-
-@keyframes ny27-gold-shimmer {
-  0%, 18% { transform: translateX(-130%); }
-  48% { transform: translateX(130%); }
-  100% { transform: translateX(130%); }
-}
-
-@keyframes ny27-car-sweep {
-  0%, 22% { transform: translateX(-40%) skewX(-12deg); opacity: 0; }
-  40% { opacity: 0.75; }
-  58% { transform: translateX(45%) skewX(-12deg); opacity: 0; }
-  100% { transform: translateX(45%) skewX(-12deg); opacity: 0; }
-}
-
-@keyframes ny27-ribbon-drift {
-  0%, 100% { transform: translateY(0) translateX(0); }
-  50% { transform: translateY(-3px) translateX(1.2%); }
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }
 
 @keyframes ny27-bauble-swing {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(7deg); }
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
 }
 
-@keyframes ny27-glow-breathe {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.06); }
+@keyframes ny27-gold-shimmer {
+  0%,
+  15% {
+    transform: translateX(-120%);
+  }
+  45%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes ny27-spark-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes ny27-ribbon-drift {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-6px);
+  }
+}
+
+@keyframes ny27-car-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateX(-40%) scaleX(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(-40%) scaleX(1.06);
+  }
+}
+
+@keyframes ny27-tree-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(240, 208, 112, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(240, 208, 112, 0.7));
+  }
 }
 
 @keyframes ny27-cta-sheen {
-  0%, 35% { transform: translateX(-120%); }
-  60% { transform: translateX(120%); }
-  100% { transform: translateX(120%); }
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  75%,
+  100% {
+    transform: translateX(130%);
+  }
 }

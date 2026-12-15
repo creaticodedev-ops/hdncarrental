@@ -3,9 +3,10 @@ import { isKnownTheme, SEASONAL_THEMES } from './themes'
 
 /**
  * Lazy-loads only the active seasonal edition.
+ * `placement`: "back" (atmosphere behind hero) | "front" (décor above media).
  * When the theme is cleared, the chunk unmounts and its CSS/animations stop with it.
  */
-export default function SeasonalOverlay({ themeId }) {
+export default function SeasonalOverlay({ themeId, placement = 'front' }) {
   const [Layer, setLayer] = useState(null)
 
   const entry = useMemo(
@@ -33,7 +34,7 @@ export default function SeasonalOverlay({ themeId }) {
 
   return (
     <Suspense fallback={null}>
-      <Layer />
+      <Layer placement={placement} />
     </Suspense>
   )
 }

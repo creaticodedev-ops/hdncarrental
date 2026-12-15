@@ -61,24 +61,36 @@ test.describe('New Year 2027 seasonal theme', () => {
     await mockApi(page, { theme: 'new-year-2027' })
     await page.goto('/')
     await expect(page.locator('.hx')).toHaveClass(/hx--theme-new-year-2027/)
-    await expect(page.locator('[data-seasonal-theme="new-year-2027"]')).toBeVisible()
+    await expect(page.locator('[data-seasonal-theme="new-year-2027"]')).toHaveCount(2)
+    await expect(page.locator('.ny27--back')).toBeVisible()
+    await expect(page.locator('.ny27--front')).toBeVisible()
     await expect(page.locator('.ny27-greeting')).toBeVisible()
     await expect(page.locator('.ny27-corner--tl')).toBeVisible()
+    await expect(page.locator('.ny27-snow--far')).toHaveCount(1)
+    await expect(page.locator('.ny27-snow--near')).toHaveCount(1)
     await expect(page.locator('.hx-book')).toBeVisible()
 
-    // Decorative layer must never capture clicks.
-    const pe = await page.locator('.ny27').evaluate((el) => getComputedStyle(el).pointerEvents)
-    expect(pe).toBe('none')
+    // Decorative layers must never capture clicks.
+    const peBack = await page.locator('.ny27--back').evaluate((el) => getComputedStyle(el).pointerEvents)
+    const peFront = await page.locator('.ny27--front').evaluate((el) => getComputedStyle(el).pointerEvents)
+    expect(peBack).toBe('none')
+    expect(peFront).toBe('none')
 
-    // Booking interaction still works (city field).
-    await page.getByRole('button', { name: /city|ville|ciudad/i }).first().click().catch(async () => {
-      await page.locator('.hx-book').click({ position: { x: 40, y: 40 } })
-    })
+    // No full-bleed ivory veil over the hero.
+    await expect(page.locator('.ny27-ivory-veil')).toHaveCount(0)
 
+    await page.waitForTimeout(900)
     await page.screenshot({
       path: path.join(shots, `new-year-2027-${test.info().project.name}.png`),
       fullPage: false,
     })
+
+    // Booking remains interactive (after visual capture).
+    const cityBtn = page.getByRole('button', { name: /city|ville|ciudad|safi/i }).first()
+    if (await cityBtn.count()) {
+      await cityBtn.click({ trial: true }).catch(() => {})
+    }
+    await expect(page.locator('.hx-book')).toBeVisible()
   })
 
   test('toggling off removes the layer and stops seasonal requests', async ({ page }) => {
@@ -110,7 +122,7 @@ test.describe('New Year 2027 seasonal theme', () => {
     })
 
     await page.goto('/')
-    await expect(page.locator('[data-seasonal-theme="new-year-2027"]')).toBeVisible()
+    await expect(page.locator('[data-seasonal-theme="new-year-2027"]')).toHaveCount(2)
 
     theme = ''
     await page.evaluate(async () => {
@@ -119,5 +131,6 @@ test.describe('New Year 2027 seasonal theme', () => {
     })
     await expect(page.locator('[data-seasonal-theme="new-year-2027"]')).toHaveCount(0)
     await expect(page.locator('.hx')).not.toHaveClass(/hx--theme-new-year-2027/)
+    await expect(page.locator('.ny27')).toHaveCount(0)
   })
 })

@@ -1,130 +1,206 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../i18n/I18nContext'
-import { NY2027_ASSETS as A } from './assets'
+import { NY2027_ASSETS } from './assets'
+import GoldDust from './GoldDust'
 import Snowfall from './Snowfall'
 import './newYear2027.css'
 
 /**
- * New Year 2027 decorative layer for the HDN CAR hero.
- * - pointer-events: none everywhere (never blocks booking / nav)
- * - Unmounts with the theme → CSS animations and snowfall stop, assets unload
- * - Does not alter the booking form DOM or its layout metrics
+ * New Year 2027 overlay — rendered twice from Hero:
+ * placement="back"  → scenic atmosphere behind the vehicle
+ * placement="front" → décor, snow, greeting above the vehicle (under booking/copy)
  */
-export default function NewYear2027Layer() {
+export default function NewYear2027Layer({ placement = 'front' }) {
   const { t } = useI18n()
+  const [density, setDensity] = useState('desktop')
   const [entered, setEntered] = useState(false)
-
-  const density = useMemo(() => {
-    if (typeof window === 'undefined') return 'desktop'
-    const w = window.innerWidth
-    if (w < 640) return 'mobile'
-    if (w < 1024) return 'tablet'
-    return 'desktop'
-  }, [])
+  const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
-    const id = window.requestAnimationFrame(() => setEntered(true))
-    return () => window.cancelAnimationFrame(id)
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotion = () => setReducedMotion(mq.matches)
+    syncMotion()
+    mq.addEventListener?.('change', syncMotion)
+
+    const updateDensity = () => {
+      const w = window.innerWidth
+      if (w < 640) setDensity('mobile')
+      else if (w < 1024) setDensity('tablet')
+      else setDensity('desktop')
+    }
+    updateDensity()
+    window.addEventListener('resize', updateDensity)
+
+    const enterTimer = window.setTimeout(() => setEntered(true), 30)
+
+    return () => {
+      mq.removeEventListener?.('change', syncMotion)
+      window.removeEventListener('resize', updateDensity)
+      window.clearTimeout(enterTimer)
+    }
   }, [])
 
-  return (
-    <div
-      className={`ny27${entered ? ' is-in' : ''}`}
-      aria-hidden="true"
-      data-seasonal-theme="new-year-2027"
-    >
-      <div className="ny27-atmosphere">
+  const lights = useMemo(
+    () => [
+      { top: '10%', left: '6%', delay: '0s', size: 8 },
+      { top: '16%', left: '13%', delay: '0.45s', size: 5 },
+      { top: '8%', left: '21%', delay: '1.05s', size: 6 },
+      { top: '13%', right: '7%', delay: '0.25s', size: 8 },
+      { top: '19%', right: '15%', delay: '0.85s', size: 5 },
+      { top: '9%', right: '23%', delay: '1.35s', size: 6 },
+      { top: '26%', left: '4%', delay: '0.65s', size: 4 },
+      { top: '24%', right: '5%', delay: '1.65s', size: 4 },
+      { bottom: '24%', left: '11%', delay: '0.35s', size: 5 },
+      { bottom: '20%', right: '13%', delay: '1.15s', size: 5 },
+      { bottom: '30%', left: '26%', delay: '0.75s', size: 4 },
+      { bottom: '28%', right: '28%', delay: '1.45s', size: 4 },
+    ],
+    []
+  )
+
+  const baubles = useMemo(
+    () => [
+      { top: '14%', left: '9%', delay: '0s', hue: 'red' },
+      { top: '22%', left: '16%', delay: '0.6s', hue: 'gold' },
+      { top: '12%', right: '10%', delay: '0.3s', hue: 'gold' },
+      { top: '20%', right: '17%', delay: '0.9s', hue: 'red' },
+    ],
+    []
+  )
+
+  const rootClass = [
+    'ny27',
+    placement === 'back' ? 'ny27--back' : 'ny27--front',
+    entered ? 'ny27--entered' : '',
+    reducedMotion ? 'ny27--reduced' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const { panorama, corner, gifts, ribbons, greeting } = NY2027_ASSETS
+
+  if (placement === 'back') {
+    return (
+      <div className={rootClass} data-seasonal-theme="new-year-2027" data-ny27-placement="back" aria-hidden="true">
         <img
-          className="ny27-panorama"
-          src={A.panorama.src}
-          srcSet={A.panorama.srcSet}
-          sizes={A.panorama.sizes}
+          className="ny27-scene-img"
+          src={panorama.src}
+          srcSet={panorama.srcSet}
+          sizes={panorama.sizes}
           alt=""
           decoding="async"
-          loading="lazy"
+          fetchPriority="low"
           draggable={false}
         />
-        <span className="ny27-ivory-veil" />
-        <span className="ny27-champagne-glow" />
+        <div className="ny27-scene-tint" />
+        <div className="ny27-scene-vignette" />
+        <img
+          className="ny27-ribbons"
+          src={ribbons.src}
+          srcSet={ribbons.srcSet}
+          sizes={ribbons.sizes}
+          alt=""
+          decoding="async"
+          draggable={false}
+        />
+        <div className="ny27-snowbank" />
+        <img
+          className="ny27-gifts ny27-gifts--left"
+          src={gifts.src}
+          srcSet={gifts.srcSet}
+          sizes={gifts.sizes}
+          alt=""
+          decoding="async"
+          draggable={false}
+        />
+        <img
+          className="ny27-gifts ny27-gifts--right"
+          src={gifts.src}
+          srcSet={gifts.srcSet}
+          sizes={gifts.sizes}
+          alt=""
+          decoding="async"
+          draggable={false}
+        />
+        {!reducedMotion && <Snowfall density={density} layer="far" />}
       </div>
+    )
+  }
 
-      <Snowfall density={density} />
+  return (
+    <div className={rootClass} data-seasonal-theme="new-year-2027" data-ny27-placement="front" aria-hidden="true">
+      {!reducedMotion && <Snowfall density={density} layer="near" />}
+      {!reducedMotion && density !== 'mobile' && <GoldDust density={density} />}
 
       <img
         className="ny27-corner ny27-corner--tl"
-        src={A.corner.src}
-        srcSet={A.corner.srcSet}
-        sizes={A.corner.sizes}
+        src={corner.src}
+        srcSet={corner.srcSet}
+        sizes={corner.sizes}
         alt=""
         decoding="async"
-        loading="lazy"
         draggable={false}
       />
       <img
         className="ny27-corner ny27-corner--tr"
-        src={A.corner.src}
-        srcSet={A.corner.srcSet}
-        sizes={A.corner.sizes}
+        src={corner.src}
+        srcSet={corner.srcSet}
+        sizes={corner.sizes}
         alt=""
         decoding="async"
-        loading="lazy"
         draggable={false}
       />
 
-      <span className="ny27-lights ny27-lights--tl" />
-      <span className="ny27-lights ny27-lights--tr" />
-
-      <div className="ny27-greeting">
-        <img
-          className="ny27-greeting-img"
-          src={A.greeting.src}
-          srcSet={A.greeting.srcSet}
-          sizes={A.greeting.sizes}
-          alt=""
-          decoding="async"
-          loading="lazy"
-          draggable={false}
-        />
-        <span className="ny27-greeting-shimmer" />
-        <span className="ny27-greeting-label">{t('seasonal.newYear2027.greeting')}</span>
+      <div className="ny27-lights">
+        {lights.map((light, index) => (
+          <span
+            key={`light-${index}`}
+            className="ny27-light"
+            style={{
+              top: light.top,
+              left: light.left,
+              right: light.right,
+              bottom: light.bottom,
+              width: `${light.size}px`,
+              height: `${light.size}px`,
+              animationDelay: light.delay,
+            }}
+          />
+        ))}
       </div>
 
-      <span className="ny27-car-sweep" />
-      <span className="ny27-car-reflection" />
+      {baubles.map((b, index) => (
+        <span
+          key={`bauble-${index}`}
+          className={`ny27-bauble ny27-bauble--${b.hue}`}
+          style={{
+            top: b.top,
+            left: b.left,
+            right: b.right,
+            animationDelay: b.delay,
+          }}
+        />
+      ))}
 
-      <img
-        className="ny27-ribbons"
-        src={A.ribbons.src}
-        srcSet={A.ribbons.srcSet}
-        sizes={A.ribbons.sizes}
-        alt=""
-        decoding="async"
-        loading="lazy"
-        draggable={false}
-      />
+      <div className="ny27-greeting-wrap">
+        <span className="ny27-tree" aria-hidden="true" />
+        <div className="ny27-greeting-stage">
+          <img
+            className="ny27-greeting"
+            src={greeting.src}
+            srcSet={greeting.srcSet}
+            sizes={greeting.sizes}
+            alt={t('seasonal.newYear2027.greeting')}
+            decoding="async"
+            draggable={false}
+          />
+          <span className="ny27-shimmer" />
+          <span className="ny27-spark ny27-spark--a" />
+          <span className="ny27-spark ny27-spark--b" />
+        </div>
+      </div>
 
-      <img
-        className="ny27-gifts ny27-gifts--left"
-        src={A.gifts.src}
-        srcSet={A.gifts.srcSet}
-        sizes={A.gifts.sizes}
-        alt=""
-        decoding="async"
-        loading="lazy"
-        draggable={false}
-      />
-      <img
-        className="ny27-gifts ny27-gifts--right"
-        src={A.gifts.src}
-        srcSet={A.gifts.srcSet}
-        sizes={A.gifts.sizes}
-        alt=""
-        decoding="async"
-        loading="lazy"
-        draggable={false}
-      />
-
-      <span className="ny27-bauble ny27-bauble--br" />
+      <div className="ny27-car-glow" />
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /seasonal-theme\.spec\.js/,
+  testMatch: /seasonal-(theme|animation)\.spec\.js/,
   fullyParallel: true,
   retries: 0,
   reporter: 'list',

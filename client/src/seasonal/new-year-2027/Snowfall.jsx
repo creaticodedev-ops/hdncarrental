@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Lightweight canvas snowfall. Transform/opacity only — paused when reduced-motion
- * is preferred, the tab is hidden, or the component unmounts.
+ * Multi-depth canvas snowfall. Far flakes are small/slow; near flakes are larger.
+ * Pauses on reduced-motion / hidden tab; cleans up RAF on unmount.
  */
-export default function Snowfall({ density = 'desktop' }) {
+export default function Snowfall({ density = 'desktop', layer = 'near' }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -21,7 +21,44 @@ export default function Snowfall({ density = 'desktop' }) {
     let running = true
     let flakes = []
 
-    const count = density === 'mobile' ? 28 : density === 'tablet' ? 42 : 64
+    const profiles = {
+      far: {
+        mobile: 36,
+        tablet: 52,
+        desktop: 70,
+        size: [0.6, 1.6],
+        speed: [0.25, 0.7],
+        opacity: [0.18, 0.4],
+        sway: 0.14,
+      },
+      near: {
+        mobile: 22,
+        tablet: 34,
+        desktop: 48,
+        size: [1.8, 4.2],
+        speed: [0.7, 1.7],
+        opacity: [0.45, 0.85],
+        sway: 0.35,
+      },
+    }
+    const profile = profiles[layer] || profiles.near
+    const count = profile[density] || profile.desktop
+
+    const spawn = (w, h, randomY = false) => {
+      const [minS, maxS] = profile.size
+      const [minV, maxV] = profile.speed
+      const [minO, maxO] = profile.opacity
+      const size = minS + Math.random() * (maxS - minS)
+      return {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : -12 - Math.random() * 50,
+        r: size,
+        vy: minV + Math.random() * (maxV - minV) + size * 0.08,
+        vx: -0.35 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        opacity: minO + Math.random() * (maxO - minO),
+      }
+    }
 
     const resize = () => {
       const parent = canvas.parentElement
@@ -36,33 +73,20 @@ export default function Snowfall({ density = 'desktop' }) {
       flakes = Array.from({ length: count }, () => spawn(width, height, true))
     }
 
-    const spawn = (w, h, randomY = false) => {
-      const size = 1.1 + Math.random() * (density === 'mobile' ? 2.2 : 3.2)
-      return {
-        x: Math.random() * w,
-        y: randomY ? Math.random() * h : -8 - Math.random() * 40,
-        r: size,
-        vy: 0.35 + Math.random() * 0.85 + size * 0.12,
-        vx: -0.25 + Math.random() * 0.5,
-        phase: Math.random() * Math.PI * 2,
-        opacity: 0.25 + Math.random() * 0.55,
-      }
-    }
-
     const draw = () => {
       if (!running) return
       const w = canvas.clientWidth
       const h = canvas.clientHeight
       ctx.clearRect(0, 0, w, h)
       for (const flake of flakes) {
-        flake.phase += 0.01 + flake.r * 0.002
-        flake.x += flake.vx + Math.sin(flake.phase) * 0.22
+        flake.phase += 0.012 + flake.r * 0.0025
+        flake.x += flake.vx + Math.sin(flake.phase) * profile.sway
         flake.y += flake.vy
-        if (flake.y > h + 10 || flake.x < -20 || flake.x > w + 20) {
+        if (flake.y > h + 12 || flake.x < -24 || flake.x > w + 24) {
           Object.assign(flake, spawn(w, h, false))
         }
         ctx.beginPath()
-        ctx.fillStyle = `rgba(255,252,245,${flake.opacity})`
+        ctx.fillStyle = `rgba(255,252,248,${flake.opacity})`
         ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2)
         ctx.fill()
       }
@@ -93,7 +117,13 @@ export default function Snowfall({ density = 'desktop' }) {
       document.removeEventListener('visibilitychange', onVisibility)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
-  }, [density])
+  }, [density, layer])
 
-  return <canvas ref={canvasRef} className="ny27-snow" aria-hidden="true" />
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`ny27-snow ny27-snow--${layer}`}
+      aria-hidden="true"
+    />
+  )
 }
