@@ -51,26 +51,39 @@ export default function NewYear2027Layer({ placement = 'front' }) {
       if (!hero || !copy || !front) return
       if (window.innerWidth > 1023) {
         front.style.removeProperty('--ny27-greet-top')
+        hero.style.removeProperty('--ny27-greet-slot')
         return
       }
       const heroTop = hero.getBoundingClientRect().top
       const copyBottom = copy.getBoundingClientRect().bottom
       const top = Math.max(0, copyBottom - heroTop + 6)
       front.style.setProperty('--ny27-greet-top', `${Math.round(top)}px`)
+      const wrap = front.querySelector('.ny27-greeting-wrap')
+      if (wrap) {
+        const slot = Math.ceil(wrap.getBoundingClientRect().height + 12)
+        hero.style.setProperty('--ny27-greet-slot', `${slot}px`)
+      }
     }
 
     syncGreetTop()
-    const raf = window.requestAnimationFrame(syncGreetTop)
+    const raf = window.requestAnimationFrame(() => {
+      syncGreetTop()
+      window.requestAnimationFrame(syncGreetTop)
+    })
+    const imgTimer = window.setTimeout(syncGreetTop, 250)
     window.addEventListener('resize', syncGreetTop)
     window.addEventListener('orientationchange', syncGreetTop)
     const ro = typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(syncGreetTop)
       : null
     const copy = document.querySelector('.hx--theme-new-year-2027 .hx-copy')
+    const wrap = document.querySelector('.ny27--front .ny27-greeting-wrap')
     if (copy && ro) ro.observe(copy)
+    if (wrap && ro) ro.observe(wrap)
 
     return () => {
       window.cancelAnimationFrame(raf)
+      window.clearTimeout(imgTimer)
       window.removeEventListener('resize', syncGreetTop)
       window.removeEventListener('orientationchange', syncGreetTop)
       ro?.disconnect()
