@@ -58,7 +58,7 @@ export const AppProvider = ({ children })=>{
     const fetchPickupLocations = useCallback(async () => {
         try {
             const { data } = await axios.get('/api/pickup-locations')
-            if (data.success) setPickupLocations(data.locations)
+            if (data.success) setPickupLocations(Array.isArray(data.locations) ? data.locations : [])
         } catch (error) {
             console.error(getErrorMessage(error))
             toast.error('Failed to load pickup locations')

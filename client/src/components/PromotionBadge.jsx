@@ -14,12 +14,20 @@ export default function PromotionBadge({
   variant = 'card',
   className = '',
   showPrice = false,
+  prices: pricesProp = null,
+  perDayLabel = '/day',
 }) {
   if (!promotion) return null
 
   const badge = getPromotionBadgeLabel(promotion)
   const offer = getPromotionOfferLabel(promotion)
-  const prices = showPrice ? getDisplayDailyPrices(promotion) : null
+  const prices = showPrice
+    ? (pricesProp || getDisplayDailyPrices(promotion))
+    : null
+  const savings =
+    prices?.showStrike && Number(prices.original) > Number(prices.final)
+      ? Math.round((Number(prices.original) - Number(prices.final)) * 100) / 100
+      : null
 
   if (variant === 'inline') {
     return (
@@ -38,44 +46,43 @@ export default function PromotionBadge({
 
   if (variant === 'detail') {
     return (
-      <div
-        className={`overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-white via-white to-sand/50 px-4 py-3.5 shadow-[0_12px_32px_-28px_rgba(22,18,16,0.45)] ${className}`}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-8 items-center rounded-full bg-primary px-3 text-[12px] font-semibold tracking-[0.08em] text-white">
-            {badge}
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-            {offer}
-          </span>
+      <aside className={`cd-promo ${className}`.trim()} aria-label={offer || badge}>
+        <span className="cd-promo-spark" aria-hidden="true" />
+        <span className="cd-promo-spark" aria-hidden="true" />
+        <span className="cd-promo-spark" aria-hidden="true" />
+        <div className="cd-promo-top">
+          <span className="cd-promo-badge">{badge}</span>
+          {offer && offer !== badge ? <span className="cd-promo-name">{offer}</span> : null}
         </div>
-        {prices?.showStrike ? (
-          <p className="mt-2.5 text-sm text-ink">
-            <span className="text-muted line-through decoration-ink/30 tabular-nums">
-              {currency}{prices.original}
-            </span>
-            <span className="mx-1.5 text-muted">→</span>
-            <span className="font-semibold tabular-nums">
-              {currency}{prices.final}
-            </span>
-            <span className="text-muted"> / day</span>
-            {prices.caption ? (
-              <span className="ml-2 text-[12px] font-semibold text-primary">{prices.caption}</span>
+        {prices ? (
+          <div className="cd-promo-body">
+            {prices.showStrike ? (
+              <span className="cd-promo-was">
+                {currency}
+                {prices.original}
+              </span>
             ) : null}
-          </p>
-        ) : prices?.caption ? (
-          <p className="mt-2 text-sm text-muted">
-            <span className="font-medium text-ink">{prices.caption}</span>
-            {' · '}
-            {offer}
-          </p>
+            <span className="cd-promo-now">
+              {currency}
+              {prices.final}
+              <span className="ml-1 text-sm font-sans font-medium text-muted">{perDayLabel}</span>
+            </span>
+            {savings != null ? (
+              <span className="cd-promo-save">
+                −{currency}
+                {savings}
+              </span>
+            ) : prices.caption ? (
+              <span className="cd-promo-save">{prices.caption}</span>
+            ) : null}
+          </div>
         ) : null}
         {promotion.requirePromoCode && promotion.code ? (
-          <p className="mt-1.5 text-[11px] text-muted">
-            Code <span className="font-mono font-semibold text-ink/80">{promotion.code}</span>
+          <p className="cd-promo-meta">
+            Code <span className="cd-promo-code">{promotion.code}</span>
           </p>
         ) : null}
-      </div>
+      </aside>
     )
   }
 

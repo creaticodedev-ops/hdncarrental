@@ -23,6 +23,8 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000',
         changeOrigin: true,
+        // Local SSL inspection can break trust to api.hdncar.com during QA.
+        secure: process.env.VITE_API_PROXY_SECURE !== 'false',
       },
     },
     watch: {

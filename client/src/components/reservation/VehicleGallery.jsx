@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '../../i18n/I18nContext'
 import PromotionBadge from '../PromotionBadge'
 
@@ -27,9 +28,15 @@ const Chevron = ({ back = false }) => (
   </svg>
 )
 
+const ExpandIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+  </svg>
+)
+
 /**
- * Vehicle photo stage: crossfading frames, counter, arrows, filmstrip, swipe and
- * arrow-key navigation. Falls back to a single frame when the car has one photo.
+ * Vehicle photo stage: crossfading frames, counter, arrows, filmstrip, swipe,
+ * keyboard navigation and optional fullscreen lightbox.
  */
 export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
   const { t } = useI18n()
@@ -38,6 +45,7 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
   const [prev, setPrev] = useState(null)
   const [direction, setDirection] = useState(1)
   const [failed, setFailed] = useState(() => new Set())
+  const [lightbox, setLightbox] = useState(false)
   const swipeStart = useRef(null)
   const stripRef = useRef(null)
 
@@ -49,6 +57,7 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     setPrev(null)
     setDirection(1)
     setFailed(new Set())
+    setLightbox(false)
   }, [car?._id])
 
   const show = useCallback(
@@ -78,7 +87,6 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     setFailed((p) => (p.has(url) ? p : new Set(p).add(url)))
   }, [])
 
-  // Warm the neighbouring frames so arrow clicks feel instant.
   useEffect(() => {
     if (!multiple) return
     for (const offset of [1, -1]) {
@@ -95,6 +103,22 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     strip.scrollTo({ left, behavior: 'smooth' })
   }, [index])
 
+  useEffect(() => {
+    if (!lightbox) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setLightbox(false)
+      if (event.key === 'ArrowRight') go(1)
+      if (event.key === 'ArrowLeft') go(-1)
+    }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [lightbox, go])
+
   const onKeyDown = (event) => {
     if (!multiple) return
     if (event.key === 'ArrowRight') {
@@ -103,6 +127,9 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault()
       go(-1)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      setLightbox(true)
     }
   }
 
@@ -116,12 +143,51 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     swipeStart.current = null
     if (!start) return
     const dx = event.clientX - start.x
-    // Ignore mostly-vertical gestures so page scrolling still wins.
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(event.clientY - start.y)) return
     go(dx < 0 ? 1 : -1)
   }
 
   const current = images[index]
+
+  const lightboxNode = lightbox
+    ? createPortal(
+      <div className="cd-lightbox" role="dialog" aria-modal="true" aria-label={t('carDetails.galleryFullscreen')}>
+        <div className="cd-lightbox-toolbar">
+          <p className="m-0 text-sm tabular-nums">
+            {pad(index + 1)} / {pad(count)}
+          </p>
+          <button
+            type="button"
+            className="cd-lightbox-close booking-tap"
+            onClick={() => setLightbox(false)}
+            aria-label={t('carDetails.galleryClose')}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className="cd-lightbox-frame">
+          <img
+            src={srcFor(current)}
+            alt={`${alt} — ${index + 1}/${count}`}
+            onError={() => markFailed(current)}
+          />
+          {multiple ? (
+            <div className="cd-lightbox-nav">
+              <button type="button" className="cd-round booking-tap" onClick={() => go(-1)} aria-label={t('carDetails.galleryPrev')}>
+                <Chevron back />
+              </button>
+              <button type="button" className="cd-round booking-tap" onClick={() => go(1)} aria-label={t('carDetails.galleryNext')}>
+                <Chevron />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>,
+      document.body,
+    )
+    : null
 
   return (
     <div className="cd-gallery">
@@ -130,10 +196,11 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         role={multiple ? 'group' : undefined}
         aria-roledescription={multiple ? 'carousel' : undefined}
         aria-label={multiple ? alt : undefined}
-        tabIndex={multiple ? 0 : undefined}
+        tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
+        onDoubleClick={() => setLightbox(true)}
         style={{ '--cd-dir': direction }}
       >
         {prev != null && prev !== index ? (
@@ -164,6 +231,17 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         {car?.displayPromotion ? (
           <PromotionBadge promotion={car.displayPromotion} currency={currency} />
         ) : null}
+
+        <div className="cd-stage-expand">
+          <button
+            type="button"
+            className="cd-round booking-tap"
+            onClick={() => setLightbox(true)}
+            aria-label={t('carDetails.galleryFullscreen')}
+          >
+            <ExpandIcon />
+          </button>
+        </div>
 
         {multiple ? (
           <div className="cd-stage-bar">
@@ -210,6 +288,8 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
           ))}
         </ul>
       ) : null}
+
+      {lightboxNode}
     </div>
   )
 }

@@ -84,6 +84,11 @@ const SpecIcons = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
     </svg>
   ),
+  gearBox: (
+    <svg {...stroke}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  ),
 }
 
 const toDateTimeLocal = (value) => {
@@ -280,22 +285,24 @@ const CarDetails = () => {
     }
   }, [car?._id])
 
+  const locations = Array.isArray(pickupLocations) ? pickupLocations : []
+
   const pickupLoc = useMemo(
-    () => pickupLocations.find((l) => l._id === form.pickupLocationId),
-    [pickupLocations, form.pickupLocationId],
+    () => locations.find((l) => l._id === form.pickupLocationId),
+    [locations, form.pickupLocationId],
   )
   const returnLoc = useMemo(
-    () => pickupLocations.find((l) => l._id === form.returnLocationId),
-    [pickupLocations, form.returnLocationId],
+    () => locations.find((l) => l._id === form.returnLocationId),
+    [locations, form.returnLocationId],
   )
 
   const bookableLocations = useMemo(() => {
-    if (!car) return pickupLocations
+    if (!car) return locations
     const cities = getCarLocations(car)
-    if (!cities.length) return pickupLocations
+    if (!cities.length) return locations
     const citySet = new Set(cities.map((c) => c.toLowerCase()))
-    return pickupLocations.filter((l) => citySet.has(String(l.city || '').toLowerCase()))
-  }, [car, pickupLocations])
+    return locations.filter((l) => citySet.has(String(l.city || '').toLowerCase()))
+  }, [car, locations])
 
   const requestedPickupId = searchParams.get('pickup') || ''
   const requestedReturnId = searchParams.get('return') || ''
@@ -820,13 +827,21 @@ const CarDetails = () => {
   if (!car) return <Loader />
 
   // Only characteristics the Car model actually stores — nothing inferred.
+  const featureCount = Array.isArray(car.features) ? car.features.filter(Boolean).length : 0
   const specs = [
     { key: 'specFuel', value: car.fuel_type, icon: SpecIcons.fuel },
     { key: 'specTransmission', value: car.transmission, icon: SpecIcons.gear },
     { key: 'specSeats', value: car.seating_capacity, icon: SpecIcons.seat },
     { key: 'specYear', value: car.year, icon: SpecIcons.calendar },
-    { key: 'specCities', value: formatLocationsDisplay(car), icon: SpecIcons.pin },
-  ].filter((spec) => spec.value !== '' && spec.value != null)
+    { key: 'specCities', value: formatLocationsDisplay(car), icon: SpecIcons.pin, wide: true },
+    featureCount
+      ? {
+          key: 'specEquipment',
+          value: t('carDetails.specEquipmentCount', { count: featureCount }),
+          icon: SpecIcons.gearBox,
+        }
+      : null,
+  ].filter((spec) => spec && spec.value !== '' && spec.value != null)
 
   const seoSlug = uniqueCarSlug(car, cars)
   const seoPath = seoSlug ? `/cars/${seoSlug}` : `/car-details/${car._id}`
@@ -889,8 +904,8 @@ const CarDetails = () => {
       <div className="cd-layout">
         <header className="cd-head">
           <p className="cd-kicker">
-            <span className="cd-kicker-rule" aria-hidden="true" />
-            {[car.category, car.year].filter(Boolean).join(' · ')}
+            <span className="cd-kicker-dot" aria-hidden="true" />
+            {[car.category, car.year].filter(Boolean).join(' · ') || SITE_NAME}
           </p>
           <h1 className="cd-title">{displayName}</h1>
           <div className="cd-head-meta">
@@ -902,12 +917,17 @@ const CarDetails = () => {
                 ) : null}
                 <span className="cd-price-now">
                   <span className="cd-price-cur">{currency.trim()}</span>
+                  {' '}
                   {dailyPrice}
                 </span>
                 <span className="cd-price-unit">{t('carDetails.perDay')}</span>
               </span>
             </p>
-            {car.isAvaliable ? <span className="cd-live">{t('carCard.available')}</span> : null}
+            {car.isAvaliable ? (
+              <span className="cd-live">{t('carCard.available')}</span>
+            ) : (
+              <span className="cd-busy">{t('carDetails.unavailable')}</span>
+            )}
           </div>
         </header>
 
@@ -921,15 +941,16 @@ const CarDetails = () => {
         </section>
 
         {specs.length ? (
-          <section className="cd-specs" aria-label={t('carDetails.specsTitle')}>
+          <section className="cd-specs" aria-labelledby="cd-specs-heading">
+            <h2 id="cd-specs-heading" className="cd-specs-title">{t('carDetails.specsTitle')}</h2>
             <ul>
-              {specs.map(({ key, value, icon }) => (
-                <li key={key} className={key === 'specCities' ? 'is-wide' : undefined}>
-                  <span className="cd-spec-label">
-                    {icon}
-                    {t(`carDetails.${key}`)}
-                  </span>
-                  <span className="cd-spec-value" title={String(value)}>{value}</span>
+              {specs.map(({ key, value, icon, wide }) => (
+                <li key={key} className={`cd-spec${wide ? ' is-wide' : ''}`}>
+                  <span className="cd-spec-icon" aria-hidden="true">{icon}</span>
+                  <div className="min-w-0">
+                    <span className="cd-spec-label">{t(`carDetails.${key}`)}</span>
+                    <span className="cd-spec-value" title={String(value)}>{value}</span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -943,20 +964,35 @@ const CarDetails = () => {
               currency={currency}
               variant="detail"
               showPrice
-              className="cd-promo"
+              prices={promoPrices}
+              perDayLabel={t('carDetails.perDay')}
             />
           ) : null}
 
           {car.description ? (
             <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.description')}</h2>
+              <div className="cd-block-head">
+                <span className="cd-block-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 6.75h15M4.5 12h15M4.5 17.25h9" />
+                  </svg>
+                </span>
+                <h2 className="cd-block-title">{t('carDetails.description')}</h2>
+              </div>
               <p className="cd-desc">{car.description}</p>
             </section>
           ) : null}
 
           {car.features?.length ? (
             <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.features')}</h2>
+              <div className="cd-block-head">
+                <span className="cd-block-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75l2.25 2.25L15.75 9M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+                <h2 className="cd-block-title">{t('carDetails.features')}</h2>
+              </div>
               <ul className="cd-features">
                 {car.features.map((item) => (
                   <li key={item}>
@@ -972,15 +1008,27 @@ const CarDetails = () => {
 
           {conditions.length ? (
             <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.conditionsTitle')}</h2>
-              <dl className="cd-conditions">
-                {conditions.map(({ key, value }) => (
-                  <div key={key}>
-                    <dt>{t(`carDetails.${key}`)}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="cd-block-head">
+                <span className="cd-block-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+                <h2 className="cd-block-title">{t('carDetails.conditionsTitle')}</h2>
+              </div>
+              <details className="cd-acc" open>
+                <summary>{t('carDetails.conditionsSummary')}</summary>
+                <div className="cd-acc-body">
+                  <dl className="cd-cond-grid">
+                    {conditions.map(({ key, value }) => (
+                      <div key={key} className="cd-cond-item">
+                        <dt>{t(`carDetails.${key}`)}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </details>
             </section>
           ) : null}
         </div>
@@ -1018,6 +1066,8 @@ const CarDetails = () => {
             quoting={quoting}
             language={language}
             optionalServices={optionalServices}
+            dailyPrice={dailyPrice}
+            promoPrices={promoPrices}
           />
         </aside>
       </div>

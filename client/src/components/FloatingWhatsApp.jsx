@@ -26,8 +26,8 @@ const FloatingWhatsApp = () => {
       consent === 'unknown'
       && isMetaPixelEnabled()
       && isTrackablePath(pathname)
+    // Car-details mobile dock leaves a right gutter for this float — keep default height.
     if (cookieUp) return 'cookie'
-    if (pathname.startsWith('/car-details')) return 'dock'
     return 'default'
   }, [consent, pathname])
 

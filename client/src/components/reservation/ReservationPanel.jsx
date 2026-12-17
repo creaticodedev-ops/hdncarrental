@@ -10,6 +10,8 @@ import PriceLedger from './PriceLedger'
 import { serviceDisplayName } from '../../../../shared/optionalServices'
 import { WhatsAppButton } from '../forms/PremiumFormUI'
 import { booking } from '../ui/bookingUi'
+import { BRAND_NAME } from '../../constants/brand'
+import { buildWaMeUrl } from '../../utils/whatsapp'
 
 const fieldInput =
   'min-w-0 flex-1 border-0 bg-transparent py-2.5 text-[15px] leading-none text-ink placeholder:text-muted/55 focus:outline-none focus:ring-0'
@@ -120,11 +122,18 @@ export default function ReservationPanel({
   rulesLoading = false,
   promoError = '',
   quoting = false,
+  dailyPrice = null,
+  promoPrices = null,
 }) {
   const reduceMotion = useReducedMotion()
   const ready = priceBreakdown?.ready && !dateError && !rulesLoading && minRentalDays != null
   const cardRef = useRef(null)
   const mounted = useRef(false)
+  const helpWhatsApp = useMemo(
+    () => buildWaMeUrl(t('carDetails.helpWhatsAppMessage', { brand: BRAND_NAME, car: `${car?.brand || ''} ${car?.model || ''}`.trim() })),
+    [t, car?.brand, car?.model],
+  )
+  const rateShown = dailyPrice != null ? dailyPrice : car?.pricePerDay
 
   const [step, setStep] = useState(0)
   const [furthest, setFurthest] = useState(0)
@@ -257,6 +266,29 @@ export default function ReservationPanel({
     >
       <div ref={cardRef} className="cd-panel">
         <div className="cd-panel-head">
+          {rateShown != null ? (
+            <div className="cd-panel-rate">
+              <div>
+                <p className="cd-panel-rate-label">{t('carDetails.rateLabel')}</p>
+                <p className="cd-panel-rate-value">
+                  {promoPrices?.showStrike ? (
+                    <span className="cd-panel-rate-was">
+                      {currency}
+                      {promoPrices.original}
+                    </span>
+                  ) : null}
+                  {currency}
+                  {rateShown}
+                  <span className="ml-1 text-sm font-sans font-medium text-muted">{t('carDetails.perDay')}</span>
+                </p>
+              </div>
+              {car?.isAvaliable ? (
+                <span className="cd-live">{t('carCard.available')}</span>
+              ) : (
+                <span className="cd-busy">{t('carDetails.unavailable')}</span>
+              )}
+            </div>
+          ) : null}
           <p className="cd-panel-eyebrow">
             <span aria-hidden="true" />
             {t('carDetails.bookingTitle')}
@@ -273,6 +305,20 @@ export default function ReservationPanel({
               </li>
             ))}
           </ul>
+          <div className="cd-panel-help">
+            <a
+              href={helpWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-analytics-source="car_details_help_whatsapp"
+              data-social-network="whatsapp"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M12.04 2c-5.5 0-9.96 4.45-9.96 9.94 0 1.75.46 3.46 1.34 4.96L2 22l5.26-1.38a9.93 9.93 0 004.78 1.22h.01c5.49 0 9.95-4.46 9.95-9.95A9.92 9.92 0 0012.04 2zm5.8 14.2c-.24.68-1.4 1.25-1.94 1.33-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.78-4.18-4.93-4.38-.14-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.45.27-.29.59-.36.79-.36h.57c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.32.02.51-.1.2-.15.32-.3.5-.14.17-.3.38-.43.51-.14.14-.29.29-.12.57.16.29.73 1.2 1.56 1.94 1.08.96 1.98 1.26 2.26 1.4.29.14.45.12.62-.07.16-.2.7-.81.89-1.09.18-.29.37-.24.62-.14.25.1 1.58.75 1.85.88.27.14.45.2.52.31.07.12.07.68-.17 1.36z" />
+              </svg>
+              {t('carDetails.helpWhatsApp')}
+            </a>
+          </div>
           <div className="relative mt-5">
             <BookingStepper steps={steps} current={step} furthest={furthest} onStepSelect={goTo} />
           </div>
